@@ -13,7 +13,7 @@ import {
   Users,
   SunMoon,
 } from "lucide-react";
-import { useTheme } from "next-themes";
+import { useTheme } from "@/components/providers/theme-provider";
 
 export function CommandPalette({ companies, experiences, questions }) {
   const [open, setOpen] = React.useState(false);

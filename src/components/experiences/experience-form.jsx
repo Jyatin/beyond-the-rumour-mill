@@ -2339,10 +2339,10 @@ export function ExperienceForm({ initialData, mode = "create", companies = [], i
               <div>
                 <h4 className="font-bold text-sm text-foreground flex items-center gap-2">
                   <FileText className="size-4 text-primary" />
-                  Alumni CV / Resume (Optional)
+                  Resume & CV (Optional)
                 </h4>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Upload your CV to help students understand the background and profile expected for this role.
+                  Upload your CV (PDF, max 5MB) to help candidates understand the background and profile expected for this role.
                 </p>
               </div>
             </div>

@@ -37,7 +37,7 @@ export function ConnectHeroIllustration() {
             {/* Sheet Top Header */}
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-2.5 mb-3">
               <span className="type-data text-[11px] font-mono text-[var(--brand-bright)] uppercase font-semibold">
-                CONNECT DOSSIER / 01 · ALUMNI NETWORK
+                CONNECT ARCHIVE / 01 · ALUMNI NETWORK
               </span>
               <span className="type-data text-[10px] font-mono text-[var(--muted)]">
                 SEASON 2026

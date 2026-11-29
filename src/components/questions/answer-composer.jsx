@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Send, CheckCircle2, AlertCircle, Loader2, Plus, Trash2, Sparkles, ShieldCheck } from "lucide-react";
+import { Send, CheckCircle2, AlertCircle, Loader2, Plus, Trash2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { submitAnswerAction } from "@/server/actions/questions";
 
@@ -81,52 +81,52 @@ export function AnswerComposer({ questionId, questionTitle, companyName }) {
   };
 
   return (
-    <div className="border border-[var(--border)] bg-[#FFFFFF] dark:bg-[var(--surface)] p-6 sm:p-8 rounded-2xl shadow-xs space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
+    <div className="border border-[#E5E2DC] bg-white p-5 sm:p-7 rounded-lg shadow-2xs space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F0EFEA] pb-3.5">
         <div>
           <div className="flex items-center gap-2">
-            <Sparkles className="size-4 text-[var(--brand)]" />
-            <span className="type-data text-[11px] uppercase tracking-wider text-[var(--brand)] font-semibold font-mono">
+            <ShieldCheck className="size-4 text-[#155A38]" />
+            <span className="text-[10px] uppercase tracking-wider text-[#155A38] font-bold font-mono">
               ALUMNI ANSWER COMPOSER
             </span>
           </div>
-          <h3 className="type-display text-[22px] font-bold text-[var(--ink)] mt-1">
+          <h3 className="font-serif text-lg sm:text-xl font-bold text-[#1A191D] mt-0.5">
             Answer: {questionTitle}
           </h3>
-          <p className="type-body text-[13px] text-[var(--ink-muted)]">
+          <p className="text-xs text-[#736E7D]">
             Answers capture structured claims for deterministic consensus without social noise.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-semibold bg-[#4A7768]/10 text-[#4A7768] border border-[#4A7768]/20">
-          <ShieldCheck className="size-3.5" /> Blind Answering Active
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[10.5px] font-mono font-bold bg-[#FAF7F3] text-[#155A38] border border-[#E5E2DC]">
+          <ShieldCheck className="size-3" /> Blind Answering Active
         </span>
       </div>
 
       {error && (
-        <div className="p-3.5 bg-red-50 dark:bg-red-950/30 border border-red-200 text-red-700 dark:text-red-400 rounded-lg text-[13.5px] flex items-center gap-2">
+        <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-md text-xs flex items-center gap-2">
           <AlertCircle className="size-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {success && (
-        <div className="p-3.5 bg-green-50 dark:bg-green-950/30 border border-green-200 text-green-700 dark:text-green-400 rounded-lg text-[13.5px] flex items-center gap-2">
+        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-md text-xs flex items-center gap-2">
           <CheckCircle2 className="size-4 shrink-0" />
           <span>{success}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-4">
         {/* Basis & Hiring Cycle */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-[13px] font-semibold text-[var(--ink)] mb-1">
+            <label className="block text-xs font-semibold text-[#1A191D] mb-1 font-mono">
               Your Knowledge Basis
             </label>
             <select
               value={basis}
               onChange={(e) => setBasis(e.target.value)}
-              className="w-full rounded-xl border border-[var(--border)] bg-[#FAFAFA] dark:bg-[var(--surface-elevated)] p-2.5 text-[13.5px] text-[var(--ink)] focus:outline-none focus:border-[var(--brand)]"
+              className="w-full rounded-md border border-[#E5E2DC] bg-[#FAF7F3] p-2 text-xs text-[#1A191D] focus:outline-none focus:border-[#155A38]"
             >
               <option value="own_interview">I interviewed here (Eligible for consensus)</option>
               <option value="secondhand">I know someone who interviewed</option>
@@ -135,13 +135,13 @@ export function AnswerComposer({ questionId, questionTitle, companyName }) {
           </div>
 
           <div>
-            <label className="block text-[13px] font-semibold text-[var(--ink)] mb-1">
+            <label className="block text-xs font-semibold text-[#1A191D] mb-1 font-mono">
               Interview Hiring Cycle
             </label>
             <select
               value={hiringCycle}
               onChange={(e) => setHiringCycle(e.target.value)}
-              className="w-full rounded-xl border border-[var(--border)] bg-[#FAFAFA] dark:bg-[var(--surface-elevated)] p-2.5 text-[13.5px] text-[var(--ink)] focus:outline-none focus:border-[var(--brand)]"
+              className="w-full rounded-md border border-[#E5E2DC] bg-[#FAF7F3] p-2 text-xs text-[#1A191D] focus:outline-none focus:border-[#155A38]"
             >
               <option value="2026/27">2026 / 2027 Campus Season</option>
               <option value="2025/26">2025 / 2026 Campus Season</option>
@@ -150,24 +150,24 @@ export function AnswerComposer({ questionId, questionTitle, companyName }) {
           </div>
 
           <div>
-            <label className="block text-[13px] font-semibold text-[var(--ink)] mb-1">
+            <label className="block text-xs font-semibold text-[#1A191D] mb-1 font-mono">
               Display Mode
             </label>
             <select
               value={displayMode}
               onChange={(e) => setDisplayMode(e.target.value)}
-              className="w-full rounded-xl border border-[var(--border)] bg-[#FAFAFA] dark:bg-[var(--surface-elevated)] p-2.5 text-[13.5px] text-[var(--ink)] focus:outline-none focus:border-[var(--brand)]"
+              className="w-full rounded-md border border-[#E5E2DC] bg-[#FAF7F3] p-2 text-xs text-[#1A191D] focus:outline-none focus:border-[#155A38]"
             >
               <option value="named">Display My Name</option>
-              <option value="anonymous_verified">Anonymous Verified Employee</option>
+              <option value="anonymous_verified">Anonymous Verified Candidate</option>
             </select>
           </div>
         </div>
 
         {/* Structured Process Sequence */}
-        <div className="space-y-3 p-4 bg-[#F8F8FA] dark:bg-[var(--surface-elevated)] border border-[var(--hairline-soft)] rounded-xl">
+        <div className="space-y-2.5 p-3.5 bg-[#FAF7F3] border border-[#E5E2DC] rounded-md">
           <div className="flex items-center justify-between">
-            <span className="type-data text-[12.5px] font-semibold text-[var(--ink)]">
+            <span className="text-xs font-bold text-[#1A191D] font-mono">
               Structured Round Sequence ({roundSequence.length} rounds derived)
             </span>
             <Button
@@ -175,22 +175,22 @@ export function AnswerComposer({ questionId, questionTitle, companyName }) {
               variant="outline"
               size="sm"
               onClick={handleAddRound}
-              className="rounded-full text-[12px] h-7 px-3"
+              className="text-xs h-7 px-2.5 rounded-md border-[#E5E2DC] bg-white cursor-pointer"
             >
-              <Plus className="size-3.5 mr-1" /> Add Round
+              <Plus className="size-3 mr-1" /> Add Round
             </Button>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             {roundSequence.map((roundKind, idx) => (
               <div key={idx} className="flex items-center gap-2">
-                <span className="type-mono text-[12px] font-bold text-[var(--brand-bright)] w-6">
+                <span className="font-mono text-xs font-bold text-[#155A38] w-6">
                   0{idx + 1}
                 </span>
                 <select
                   value={roundKind}
                   onChange={(e) => handleRoundChange(idx, e.target.value)}
-                  className="flex-1 rounded-lg border border-[var(--border)] bg-[#FFFFFF] dark:bg-[var(--surface)] p-2 text-[13px] text-[var(--ink)]"
+                  className="flex-1 rounded-md border border-[#E5E2DC] bg-white p-1.5 text-xs text-[#1A191D]"
                 >
                   {AVAILABLE_ROUND_KINDS.map((k) => (
                     <option key={k.value} value={k.value}>
@@ -202,9 +202,9 @@ export function AnswerComposer({ questionId, questionTitle, companyName }) {
                   <button
                     type="button"
                     onClick={() => handleRemoveRound(idx)}
-                    className="p-1.5 text-[var(--muted)] hover:text-red-600 transition-colors"
+                    className="p-1 text-[#736E7D] hover:text-rose-600 transition-colors"
                   >
-                    <Trash2 className="size-4" />
+                    <Trash2 className="size-3.5" />
                   </button>
                 )}
               </div>
@@ -213,15 +213,15 @@ export function AnswerComposer({ questionId, questionTitle, companyName }) {
         </div>
 
         {/* OA & DSA Details */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-[13px] font-semibold text-[var(--ink)] mb-1">
+            <label className="block text-xs font-semibold text-[#1A191D] mb-1 font-mono">
               OA Mode
             </label>
             <select
               value={oaMode}
               onChange={(e) => setOaMode(e.target.value)}
-              className="w-full rounded-xl border border-[var(--border)] bg-[#FAFAFA] dark:bg-[var(--surface-elevated)] p-2.5 text-[13.5px] text-[var(--ink)]"
+              className="w-full rounded-md border border-[#E5E2DC] bg-[#FAF7F3] p-2 text-xs text-[#1A191D]"
             >
               <option value="online">Online / Proctored</option>
               <option value="offline">On-Campus Lab</option>
@@ -229,13 +229,13 @@ export function AnswerComposer({ questionId, questionTitle, companyName }) {
           </div>
 
           <div>
-            <label className="block text-[13px] font-semibold text-[var(--ink)] mb-1">
+            <label className="block text-xs font-semibold text-[#1A191D] mb-1 font-mono">
               OA Difficulty
             </label>
             <select
               value={oaDifficulty}
               onChange={(e) => setOaDifficulty(e.target.value)}
-              className="w-full rounded-xl border border-[var(--border)] bg-[#FAFAFA] dark:bg-[var(--surface-elevated)] p-2.5 text-[13.5px] text-[var(--ink)]"
+              className="w-full rounded-md border border-[#E5E2DC] bg-[#FAF7F3] p-2 text-xs text-[#1A191D]"
             >
               <option value="Easy">Easy</option>
               <option value="Medium">Medium</option>
@@ -245,13 +245,13 @@ export function AnswerComposer({ questionId, questionTitle, companyName }) {
           </div>
 
           <div>
-            <label className="block text-[13px] font-semibold text-[var(--ink)] mb-1">
+            <label className="block text-xs font-semibold text-[#1A191D] mb-1 font-mono">
               DSA Expected Level
             </label>
             <select
               value={dsaDifficulty}
               onChange={(e) => setDsaDifficulty(e.target.value)}
-              className="w-full rounded-xl border border-[var(--border)] bg-[#FAFAFA] dark:bg-[var(--surface-elevated)] p-2.5 text-[13.5px] text-[var(--ink)]"
+              className="w-full rounded-md border border-[#E5E2DC] bg-[#FAF7F3] p-2 text-xs text-[#1A191D]"
             >
               <option value="Easy">Easy (Arrays, Basic Math)</option>
               <option value="Medium">Medium (Trees, Binary Search, Sliding Window)</option>
@@ -263,36 +263,36 @@ export function AnswerComposer({ questionId, questionTitle, companyName }) {
 
         {/* Free text commentary */}
         <div>
-          <label className="block text-[13px] font-semibold text-[var(--ink)] mb-1">
-            Observations & Context (Max 2000 chars)
+          <label className="block text-xs font-semibold text-[#1A191D] mb-1 font-mono">
+            Observations &amp; Context (Max 2000 chars)
           </label>
           <textarea
-            rows={4}
+            rows={3}
             maxLength={2000}
             placeholder="Share specific round tips, evaluation criteria, and practical guidance..."
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            className="w-full rounded-xl border border-[var(--border)] bg-[#FAFAFA] dark:bg-[var(--surface-elevated)] p-3 text-[14px] text-[var(--ink)] placeholder:text-[var(--muted)]"
+            className="w-full rounded-md border border-[#E5E2DC] bg-[#FAF7F3] p-2.5 text-xs text-[#1A191D] placeholder:text-[#888590]"
           />
-          <span className="type-caption text-[11px] text-[var(--muted)] block text-right">
+          <span className="text-[10.5px] font-mono text-[#736E7D] block text-right mt-0.5">
             {body.length} / 2000 characters
           </span>
         </div>
 
         {/* Submit Button */}
-        <div className="flex justify-end">
+        <div className="flex justify-end pt-1">
           <Button
             type="submit"
             disabled={isLoading}
-            className="rounded-full bg-[#111016] dark:bg-white text-white dark:text-[#111016] px-7 py-3 text-[14px] font-semibold shadow-xs hover:scale-[1.02] transition-all cursor-pointer"
+            className="rounded-md bg-[#155A38] hover:bg-[#11462B] text-white px-5 h-9 text-xs font-semibold shadow-2xs transition-all cursor-pointer"
           >
             {isLoading ? (
               <>
-                <Loader2 className="size-4 animate-spin mr-2" /> Publishing...
+                <Loader2 className="size-3.5 animate-spin mr-1.5" /> Publishing...
               </>
             ) : (
               <>
-                <Send className="size-4 mr-1.5" /> Publish Answer
+                <Send className="size-3.5 mr-1.5" /> Publish Answer
               </>
             )}
           </Button>

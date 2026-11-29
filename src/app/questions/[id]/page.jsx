@@ -35,25 +35,25 @@ export default async function QuestionDetailPage({ params }) {
   const company = await getCompanyById(question.companyId);
 
   return (
-    <div className="min-h-screen bg-[var(--background)] py-10 md:py-16">
-      <div className="mx-auto max-w-[1020px] px-5 md:px-8 space-y-8">
-        {/* Editorial Top Bar / Breadcrumb Navigation */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-[#FFFFFF] dark:bg-[var(--surface)] border border-[var(--border)] rounded-2xl shadow-2xs">
+    <div className="min-h-screen bg-[#FAF7F3] py-8 sm:py-12">
+      <div className="mx-auto max-w-[1020px] px-4 sm:px-6 space-y-6">
+        {/* Navigation Breadcrumb */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-200 pb-3">
           <Link
             href={company ? `/companies/${company.id}` : "/questions"}
-            className="inline-flex items-center gap-2 text-[13px] font-mono font-medium text-[var(--ink-muted)] hover:text-[var(--brand)] transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-mono text-gray-500 hover:text-[#1B635C] transition-colors"
           >
-            <ArrowLeft className="size-4" />
-            <span>Return to {company ? `${company.name} Dossier` : "Question Index"}</span>
+            <ArrowLeft className="size-3.5" />
+            <span>Return to {company ? `${company.name} Profile` : "Question Index"}</span>
           </Link>
 
           {company && (
             <Link
               href={`/companies/${company.id}`}
-              className="inline-flex items-center gap-2 text-[13px] font-mono text-[var(--brand-bright)] font-semibold hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-mono text-[#1B635C] font-semibold hover:underline"
             >
-              <Building2 className="size-4" />
-              <span>Explore All {company.name} Questions & Dossiers →</span>
+              <Building2 className="size-3.5" />
+              <span>Explore All {company.name} Questions →</span>
             </Link>
           )}
         </div>
@@ -67,7 +67,7 @@ export default async function QuestionDetailPage({ params }) {
         />
 
         {/* Answer Composer for Alumni / Users */}
-        <div className="pt-4">
+        <div className="pt-2">
           <AnswerComposer
             questionId={question.id}
             questionTitle={question.title}

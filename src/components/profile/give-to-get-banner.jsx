@@ -30,7 +30,7 @@ export function GiveToGetBanner({ contributionStatus, submittedCount = 0 }) {
               </span>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Thank you for passing your interview knowledge forward. You have full access to community dossiers and round breakdowns.
+              Thank you for passing your interview knowledge forward. You have full access to community interview records and round breakdowns.
             </p>
           </div>
         </div>

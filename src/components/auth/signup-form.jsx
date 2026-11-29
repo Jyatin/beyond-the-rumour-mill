@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, ArrowRight, Loader2, GraduationCap, Briefcase } from "lucide-react";
-import { GoogleIcon, LinkedInIcon } from "./auth-illustrations";
 import { useAuthToast } from "./auth-toast";
 import { authClient } from "@/lib/auth-client";
 
@@ -29,7 +28,6 @@ export function SignUpForm() {
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
   const [agreedToTerms, setAgreedToTerms] = React.useState(true);
   const [isLoading, setIsLoading] = React.useState(false);
-  const [socialLoading, setSocialLoading] = React.useState(null);
 
   const getPasswordStrength = () => {
     if (!password) return 0;
@@ -88,32 +86,6 @@ export function SignUpForm() {
     } catch (err) {
       showToast("Error", err?.message || "An unexpected error occurred during signup.", "error");
       setIsLoading(false);
-    }
-  };
-
-  const handleSocialAuth = async (provider) => {
-    const providerKey = provider.toLowerCase();
-    setSocialLoading(provider);
-    try {
-      const res = await authClient.signIn.social({
-        provider: providerKey,
-        callbackURL: nextPath,
-      });
-      if (res?.error) {
-        showToast(
-          `${provider} Login Unavailable`,
-          res.error.message || `To enable ${provider} signup, configure ${provider.toUpperCase()}_CLIENT_ID and ${provider.toUpperCase()}_CLIENT_SECRET on the server.`,
-          "error"
-        );
-        setSocialLoading(null);
-      }
-    } catch (err) {
-      showToast(
-        `${provider} Login Unavailable`,
-        err?.message || `To enable ${provider} signup, configure ${provider.toUpperCase()}_CLIENT_ID and ${provider.toUpperCase()}_CLIENT_SECRET on the server.`,
-        "error"
-      );
-      setSocialLoading(null);
     }
   };
 
@@ -292,39 +264,6 @@ export function SignUpForm() {
           )}
         </button>
       </form>
-
-      <div className="relative my-6 text-center">
-        <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-[#111016]/10" />
-        </div>
-        <div className="relative flex justify-center">
-          <span className="bg-[var(--background)] px-3 text-[12px] font-mono uppercase tracking-wider text-[var(--muted)]">
-            OR
-          </span>
-        </div>
-      </div>
-
-      <div className="space-y-3">
-        <button
-          type="button"
-          onClick={() => handleSocialAuth("Google")}
-          disabled={socialLoading !== null}
-          className="flex w-full items-center justify-center gap-3 rounded-full border border-[#111016]/20 bg-[var(--surface-elevated)] px-4 py-2.5 text-[13.5px] font-medium text-[var(--foreground)] transition-all hover:bg-[var(--paper-tint)] hover:border-[#111016]/30 hover:scale-[1.005] active:scale-[0.99] shadow-2xs cursor-pointer"
-        >
-          {socialLoading === "Google" ? <Loader2 className="size-4.5 animate-spin text-[#4285F4]" /> : <GoogleIcon className="size-4.5" />}
-          <span>Continue with Google</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleSocialAuth("LinkedIn")}
-          disabled={socialLoading !== null}
-          className="flex w-full items-center justify-center gap-3 rounded-full border border-[#111016]/20 bg-[var(--surface-elevated)] px-4 py-2.5 text-[13.5px] font-medium text-[var(--foreground)] transition-all hover:bg-[var(--paper-tint)] hover:border-[#111016]/30 hover:scale-[1.005] active:scale-[0.99] shadow-2xs cursor-pointer"
-        >
-          {socialLoading === "LinkedIn" ? <Loader2 className="size-4.5 animate-spin text-[#0A66C2]" /> : <LinkedInIcon className="size-4.5" />}
-          <span>Continue with LinkedIn</span>
-        </button>
-      </div>
 
       <div className="mt-8 text-center">
         <p className="type-body text-[13.5px] text-[var(--muted)]">

@@ -26,11 +26,11 @@ import { PageTransition } from "@/components/providers/page-transition";
 
 export const metadata = {
   title: {
-    default: "Beyond the Rumour Mill",
-    template: "%s · Beyond the Rumour Mill",
+    default: "Beyond the Rumour Mill · LPU Placement & Interview Intelligence",
+    template: "%s · LPU Placement Intelligence",
   },
   description:
-    "Verified placement experiences, interview patterns, and preparation intelligence built from real students who got there.",
+    "Verified placement experiences, campus recruitment patterns, and preparation intelligence built specifically for Lovely Professional University (LPU) students.",
 };
 
 export default async function RootLayout({ children }) {
@@ -51,7 +51,15 @@ export default async function RootLayout({ children }) {
   }
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
+      <head>
+        <script
+          id="theme-initializer"
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("theme")||"light";var d=document.documentElement;if(t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches)){d.classList.add("dark");d.classList.remove("light")}else{d.classList.add("light");d.classList.remove("dark")}}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="antialiased">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
           <div className="relative flex min-h-svh flex-col">

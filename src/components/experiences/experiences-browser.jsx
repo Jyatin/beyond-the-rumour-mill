@@ -2,16 +2,32 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Search, X, Plus } from "lucide-react";
-import { EmptyStateEditorial } from "@/components/ui/editorial-illustrations";
-import { EditorialArticleRow } from "@/components/ui/editorial-visuals";
+import { Search, X, Plus, Calendar, ArrowRight, Briefcase } from "lucide-react";
 import { CompanyLogo } from "@/components/ui/company-logo";
+import { Button } from "@/components/ui/button";
 
 export function ExperiencesBrowser({ experiences = [] }) {
   const [query, setQuery] = React.useState("");
+  const [selectedCompany, setSelectedCompany] = React.useState("All");
+  const [selectedRole, setSelectedRole] = React.useState("All");
+  const [selectedYear, setSelectedYear] = React.useState("All");
   const [selectedOutcome, setSelectedOutcome] = React.useState("All");
   const [selectedDifficulty, setSelectedDifficulty] = React.useState("All");
-  const [viewMode, setViewMode] = React.useState("cards"); // 'cards' | 'stream'
+
+  const companies = React.useMemo(
+    () => ["All", ...Array.from(new Set(experiences.map((e) => e.companyName).filter(Boolean)))],
+    [experiences]
+  );
+
+  const roles = React.useMemo(
+    () => ["All", ...Array.from(new Set(experiences.map((e) => e.role).filter(Boolean)))],
+    [experiences]
+  );
+
+  const years = React.useMemo(
+    () => ["All", ...Array.from(new Set(experiences.map((e) => e.year).filter(Boolean))).sort().reverse()],
+    [experiences]
+  );
 
   const outcomes = React.useMemo(
     () => ["All", ...Array.from(new Set(experiences.map((e) => e.outcome).filter(Boolean)))],
@@ -30,268 +46,244 @@ export function ExperiencesBrowser({ experiences = [] }) {
       exp.companyName?.toLowerCase().includes(q) ||
       exp.role?.toLowerCase().includes(q) ||
       exp.summary?.toLowerCase().includes(q);
+
+    const matchesCompany = selectedCompany === "All" || exp.companyName === selectedCompany;
+    const matchesRole = selectedRole === "All" || exp.role === selectedRole;
+    const matchesYear = selectedYear === "All" || String(exp.year) === String(selectedYear);
     const matchesOutcome = selectedOutcome === "All" || exp.outcome === selectedOutcome;
     const matchesDifficulty = selectedDifficulty === "All" || exp.difficulty === selectedDifficulty;
-    return matchesQuery && matchesOutcome && matchesDifficulty;
+
+    return matchesQuery && matchesCompany && matchesRole && matchesYear && matchesOutcome && matchesDifficulty;
   });
 
-  const reset = () => {
+  const hasActiveFilters =
+    query ||
+    selectedCompany !== "All" ||
+    selectedRole !== "All" ||
+    selectedYear !== "All" ||
+    selectedOutcome !== "All" ||
+    selectedDifficulty !== "All";
+
+  const resetFilters = () => {
     setQuery("");
+    setSelectedCompany("All");
+    setSelectedRole("All");
+    setSelectedYear("All");
     setSelectedOutcome("All");
     setSelectedDifficulty("All");
   };
 
-  const getTagColor = (outcome) => {
-    if (outcome === "Offer") return "green";
-    if (outcome === "Rejected") return "pink";
-    return "blue";
-  };
-
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-      {/* LEFT COLUMN: Search & Filter Navigation (inspired by Reference 3 Sidebar) */}
-      <aside className="lg:col-span-4 space-y-6 p-6 rounded-3xl bg-[#FAF7F3] border border-[#EBE4D8] shadow-2xs">
-        {/* Search Input Box */}
-        <div className="space-y-2">
-          <label className="text-[11px] font-mono uppercase tracking-wider text-[#63606B] font-bold block">
-            Search Experience Repository
-          </label>
-          <div className="relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-[#63606B]" />
+    <div className="space-y-5">
+      {/* Search and Multi-Faceted Filter Panel */}
+      <div className="p-4 sm:p-5 rounded-lg border border-[#E5E2DC] bg-white space-y-4 shadow-2xs">
+        {/* Top Search Bar */}
+        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+          <div className="relative flex-1">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-[#736E7D]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Company, role, algorithm..."
-              className="w-full h-11 pl-10 pr-9 rounded-2xl border border-[#ECEAE5] bg-white text-xs sm:text-sm text-[#111111] placeholder:text-[#63606B] focus:outline-none focus:border-[#1B635C] focus:ring-2 focus:ring-[#1B635C]/20 shadow-2xs transition-all"
+              placeholder="Search by company, role, algorithmic topics, or interview question..."
+              className="w-full h-10 pl-10 pr-9 rounded-md border border-[#E5E2DC] bg-[#FAF7F3] text-xs sm:text-sm text-[#1A191D] placeholder:text-[#888590] focus:outline-none focus:border-[#155A38] focus:bg-white"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#63606B] hover:text-[#111111]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#736E7D] hover:text-[#1A191D]"
               >
-                <X className="size-4" />
+                <X className="size-3.5" />
               </button>
             )}
           </div>
+
+          <Link href="/experiences/new">
+            <Button size="sm" className="bg-[#155A38] hover:bg-[#11462B] text-white text-xs font-semibold px-4 h-10 rounded-md gap-1.5 shadow-2xs shrink-0 w-full sm:w-auto">
+              <Plus className="size-4" />
+              <span>Share Experience</span>
+            </Button>
+          </Link>
         </div>
 
-        {/* Filter by Outcome */}
-        <div className="space-y-2 pt-4 border-t border-[#EBE4D8]">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-[#63606B] font-bold block">
-            Interview Outcome
-          </span>
-          <nav className="space-y-1">
-            {outcomes.map((out) => {
-              const active = selectedOutcome === out;
-              const count =
-                out === "All"
-                  ? experiences.length
-                  : experiences.filter((e) => e.outcome === out).length;
+        {/* Filter Dropdowns Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 pt-2 border-t border-[#F0EFEA] text-xs">
+          <div className="space-y-1">
+            <label className="text-[10px] font-mono uppercase tracking-wider text-[#736E7D] font-bold block">
+              Company
+            </label>
+            <select
+              value={selectedCompany}
+              onChange={(e) => setSelectedCompany(e.target.value)}
+              className="w-full h-8 px-2 rounded-md border border-[#E5E2DC] bg-[#FAF7F3] text-xs text-[#1A191D] focus:outline-none focus:border-[#155A38]"
+            >
+              {companies.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </div>
 
-              return (
-                <button
-                  key={out}
-                  type="button"
-                  onClick={() => setSelectedOutcome(out)}
-                  className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium transition-all text-left cursor-pointer ${
-                    active
-                      ? "bg-[#1B635C] text-white font-semibold shadow-xs"
-                      : "text-[#4A4752] hover:bg-white hover:text-[#111111]"
-                  }`}
-                >
-                  <span>{out === "All" ? "All Decisions" : out}</span>
-                  <span className="font-mono text-[10.5px] opacity-75">{count}</span>
-                </button>
-              );
-            })}
-          </nav>
+          <div className="space-y-1">
+            <label className="text-[10px] font-mono uppercase tracking-wider text-[#736E7D] font-bold block">
+              Role
+            </label>
+            <select
+              value={selectedRole}
+              onChange={(e) => setSelectedRole(e.target.value)}
+              className="w-full h-8 px-2 rounded-md border border-[#E5E2DC] bg-[#FAF7F3] text-xs text-[#1A191D] focus:outline-none focus:border-[#155A38]"
+            >
+              {roles.map((r) => (
+                <option key={r} value={r}>{r}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-[10px] font-mono uppercase tracking-wider text-[#736E7D] font-bold block">
+              Batch Year
+            </label>
+            <select
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(e.target.value)}
+              className="w-full h-8 px-2 rounded-md border border-[#E5E2DC] bg-[#FAF7F3] text-xs text-[#1A191D] focus:outline-none focus:border-[#155A38]"
+            >
+              {years.map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-[10px] font-mono uppercase tracking-wider text-[#736E7D] font-bold block">
+              Hiring Outcome
+            </label>
+            <select
+              value={selectedOutcome}
+              onChange={(e) => setSelectedOutcome(e.target.value)}
+              className="w-full h-8 px-2 rounded-md border border-[#E5E2DC] bg-[#FAF7F3] text-xs text-[#1A191D] focus:outline-none focus:border-[#155A38]"
+            >
+              {outcomes.map((o) => (
+                <option key={o} value={o}>{o}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-[10px] font-mono uppercase tracking-wider text-[#736E7D] font-bold block">
+              Difficulty
+            </label>
+            <select
+              value={selectedDifficulty}
+              onChange={(e) => setSelectedDifficulty(e.target.value)}
+              className="w-full h-8 px-2 rounded-md border border-[#E5E2DC] bg-[#FAF7F3] text-xs text-[#1A191D] focus:outline-none focus:border-[#155A38]"
+            >
+              {difficulties.map((d) => (
+                <option key={d} value={d}>{d}</option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        {/* Filter by Difficulty */}
-        {difficulties.length > 2 && (
-          <div className="space-y-2 pt-4 border-t border-[#EBE4D8]">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-[#63606B] font-bold block">
-              Round Difficulty
+        {/* Active Filters Reset Bar */}
+        {hasActiveFilters && (
+          <div className="flex items-center justify-between pt-2 border-t border-[#F0EFEA] text-xs">
+            <span className="text-[#736E7D] font-mono">
+              Showing {filtered.length} of {experiences.length} reports
             </span>
-            <div className="flex flex-wrap gap-2">
-              {difficulties.map((diff) => {
-                const active = selectedDifficulty === diff;
-                return (
-                  <button
-                    key={diff}
-                    type="button"
-                    onClick={() => setSelectedDifficulty(diff)}
-                    className={`text-xs px-3.5 py-1.5 rounded-full font-mono transition-all cursor-pointer ${
-                      active
-                        ? "bg-[#1A191D] text-white font-semibold"
-                        : "bg-white text-[#4A4752] border border-[#ECEAE5] hover:border-[#1A191D]/40"
-                    }`}
-                  >
-                    {diff}
-                  </button>
-                );
-              })}
-            </div>
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="text-[#155A38] font-semibold hover:underline cursor-pointer"
+            >
+              Reset all filters
+            </button>
           </div>
         )}
+      </div>
 
-        {/* Quick Contribution Box */}
-        <div className="pt-6 border-t border-[#EBE4D8] space-y-3">
-          <div className="p-4 rounded-2xl bg-white border border-[#ECEAE5] space-y-2 text-center">
-            <span className="text-xl">🎓</span>
-            <h4 className="font-editorial text-base font-bold text-[#111111]">
-              Interviewed recently?
-            </h4>
-            <p className="text-xs text-[#63606B]">
-              Share your rounds to unlock full consensus archives.
-            </p>
+      {/* Experience Reports List */}
+      {filtered.length === 0 ? (
+        <div className="text-center py-16 border border-dashed border-[#E5E2DC] rounded-lg bg-white p-6 space-y-3">
+          <p className="text-sm font-semibold text-[#1A191D]">No interview experiences found</p>
+          <p className="text-xs text-[#736E7D] max-w-sm mx-auto">
+            Try adjusting your search keywords or resetting filters to browse all candidate reports.
+          </p>
+          {hasActiveFilters && (
+            <Button variant="outline" size="sm" onClick={resetFilters} className="text-xs rounded-md border-[#E5E2DC]">
+              Clear Filters
+            </Button>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((exp) => (
             <Link
-              href="/experiences/new"
-              className="inline-flex items-center justify-center w-full rounded-full bg-[#1B635C] hover:bg-[#154D48] text-white py-2 text-xs font-semibold shadow-xs transition-colors gap-1.5"
+              key={exp.id}
+              href={`/experiences/${exp.id}`}
+              className="block p-5 rounded-lg border border-[#E5E2DC] bg-white hover:border-[#155A38]/50 hover:shadow-2xs transition-all"
             >
-              <Plus className="size-3.5" />
-              <span>Share Experience</span>
-            </Link>
-          </div>
-        </div>
-      </aside>
-
-      {/* RIGHT MAIN COLUMN: Editorial Stream / Cards */}
-      <main className="lg:col-span-8 space-y-8">
-        {/* Stream Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#ECEAE5] pb-4">
-          <div>
-            <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#111111]">
-              Latest Candidate Reports
-            </h2>
-            <p className="text-xs text-[#63606B] mt-0.5">
-              Showing {filtered.length} verified candidate interview breakdowns.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setViewMode("cards")}
-              className={`px-3 py-1 rounded-lg text-xs font-mono font-medium cursor-pointer transition-colors ${
-                viewMode === "cards"
-                  ? "bg-[#1B635C] text-white"
-                  : "bg-white text-[#4A4752] border border-[#ECEAE5]"
-              }`}
-            >
-              Card View
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("stream")}
-              className={`px-3 py-1 rounded-lg text-xs font-mono font-medium cursor-pointer transition-colors ${
-                viewMode === "stream"
-                  ? "bg-[#1B635C] text-white"
-                  : "bg-white text-[#4A4752] border border-[#ECEAE5]"
-              }`}
-            >
-              Article Stream
-            </button>
-          </div>
-        </div>
-
-        {/* Content Stream */}
-        {filtered.length === 0 ? (
-          <EmptyStateEditorial
-            title="No interview experiences match your filters"
-            description="Try clearing your search keyword or selecting a different interview outcome from the left menu."
-            actionLabel="Reset All Filters"
-            onAction={reset}
-          />
-        ) : viewMode === "stream" ? (
-          /* Magazine Editorial Stream (inspired by Image 3) */
-          <div className="p-6 sm:p-8 rounded-3xl bg-white border border-[#ECEAE5] shadow-2xs divide-y divide-[#ECEAE5]">
-            {filtered.map((exp) => (
-              <EditorialArticleRow
-                key={exp.id}
-                tag={exp.outcome === "Offer" ? "VERIFIED OFFER" : exp.outcome || "INTERVIEW DOSSIER"}
-                tagColor={getTagColor(exp.outcome)}
-                title={`${exp.companyName} — ${exp.role}`}
-                excerpt={exp.summary}
-                meta={`Reported by ${exp.isAnonymous ? "Anonymous Candidate" : exp.studentName || "Candidate"} • ${exp.rounds || 4} Rounds • Difficulty: ${exp.difficulty || "Medium"}`}
-                href={`/experiences/${exp.id}`}
-              />
-            ))}
-          </div>
-        ) : (
-          /* Rich Card Grid */
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {filtered.map((exp) => (
-              <Link key={exp.id} href={`/experiences/${exp.id}`} className="group block h-full">
-                <div className="h-full p-6 border border-[#ECEAE5] rounded-3xl bg-[#FFFFFF] dark:bg-[var(--surface)] hover:border-[#1B635C]/50 hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between space-y-4">
-                  <div className="space-y-3.5">
-                    {/* Top Row: Company Monogram + Outcome Badge */}
-                    <div className="flex justify-between items-start gap-3">
-                      <div className="flex items-center gap-3">
-                        <CompanyLogo name={exp.companyName} size="md" className="group-hover:scale-105 transition-transform" />
-                        <div>
-                          <h3 className="font-editorial text-xl font-bold text-[#111111] dark:text-foreground group-hover:text-[#1B635C] transition-colors leading-tight">
-                            {exp.companyName}
-                          </h3>
-                          <p className="text-xs font-mono uppercase tracking-wider text-[#63606B]">
-                            {exp.role} {exp.year ? `• ${exp.year}` : ""}
-                          </p>
-                        </div>
-                      </div>
-
-                      {exp.outcome && (
-                        <span
-                          className={`shrink-0 text-[10.5px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${
-                            exp.outcome === "Offer"
-                              ? "bg-[#D4E8DC] text-[#17563F] border-[#17563F]/20"
-                              : exp.outcome === "Rejected"
-                                ? "bg-[#FAECE8] text-[#9E372E] border-[#9E372E]/20"
-                                : "bg-[#FAF7F3] text-[#1A191D] border-[#EBE4D8]"
-                          }`}
-                        >
-                          {exp.outcome === "Offer" ? "🎉 Offer" : exp.outcome}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Summary */}
-                    <p className="text-xs sm:text-[13px] leading-relaxed line-clamp-3 text-[#4A4752]">
-                      {exp.summary}
-                    </p>
-                  </div>
-
-                  {/* Card Footer */}
-                  <div className="pt-4 border-t border-[#ECEAE5] flex items-center justify-between text-xs text-[#63606B]">
-                    <div className="flex items-center gap-2">
-                      <div className="size-6 rounded-full bg-[#1B635C] text-white flex items-center justify-center font-bold text-[10.5px]">
-                        {exp.studentName ? exp.studentName.charAt(0) : "A"}
-                      </div>
-                      <span className="truncate max-w-[120px] text-[#111111] font-medium">
-                        {exp.studentName || "Anonymous"}
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <CompanyLogo name={exp.companyName} size="md" className="shrink-0 mt-0.5 rounded-md border border-[#E5E2DC]" />
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-serif text-lg font-bold text-[#1A191D] hover:text-[#155A38] transition-colors truncate">
+                        {exp.companyName}
+                      </h3>
+                      <span className="text-xs text-[#C8C2B7]">·</span>
+                      <span className="text-xs font-semibold text-[#1A191D]">
+                        {exp.role}
                       </span>
+                      {exp.year && (
+                        <span className="text-[11px] font-mono text-[#736E7D]">
+                          (Batch {exp.year})
+                        </span>
+                      )}
                     </div>
 
-                    <div className="flex items-center gap-2 font-mono text-[11px]">
-                      {exp.difficulty && (
-                        <span className="px-2 py-0.5 rounded-md bg-[#FAF7F3] border border-[#EBE4D8] text-[#111111]">
-                          {exp.difficulty}
-                        </span>
-                      )}
-                      {exp.rounds && (
-                        <span className="text-[#63606B]">
-                          {exp.rounds} Rds
-                        </span>
-                      )}
+                    {exp.summary && (
+                      <p className="text-xs text-[#55515D] line-clamp-2 leading-relaxed font-sans">
+                        {exp.summary}
+                      </p>
+                    )}
+
+                    <div className="flex items-center gap-3 pt-1 text-[11px] font-mono text-[#736E7D] flex-wrap">
+                      <span>{exp.rounds || 1} Interview Round(s)</span>
+                      <span>•</span>
+                      <span>Difficulty: <strong className="text-[#1A191D]">{exp.difficulty || "Medium"}</strong></span>
+                      <span>•</span>
+                      <span className="text-[#888590]">
+                        Reported by {exp.isAnonymous ? "Anonymous Candidate" : exp.studentName || "Candidate"}
+                      </span>
                     </div>
                   </div>
                 </div>
-              </Link>
-            ))}
-          </div>
-        )}
-      </main>
+
+                <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-0 border-[#F0EFEA]">
+                  {exp.outcome && (
+                    <span
+                      className={`text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded border ${
+                        exp.outcome === "Offer"
+                          ? "bg-[#EAF5EF] text-[#155A38] border-[#155A38]/20"
+                          : exp.outcome === "Rejected"
+                            ? "bg-rose-50 text-rose-800 border-rose-200"
+                            : "bg-[#FAF7F3] text-[#55515D] border-[#E5E2DC]"
+                      }`}
+                    >
+                      ● {exp.outcome}
+                    </span>
+                  )}
+
+                  <span className="text-xs font-semibold text-[#155A38] flex items-center gap-1 group-hover:underline">
+                    View Breakdown →
+                  </span>
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

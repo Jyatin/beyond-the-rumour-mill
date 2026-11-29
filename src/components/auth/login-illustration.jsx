@@ -78,7 +78,7 @@ export function LoginIllustrationColumn() {
             </em>
           </h2>
           <p className="type-body mt-2.5 text-[14.5px] text-[var(--muted)] leading-relaxed">
-            Step back inside the verified repository. Check current interview questions, message alumni mentors, and review verified company dossiers.
+            Step back inside the verified repository. Check current interview questions, message alumni mentors, and review verified company profiles.
           </p>
         </div>
 

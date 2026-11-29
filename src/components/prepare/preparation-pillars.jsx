@@ -223,7 +223,7 @@ export function PreparationPillars({ activePillarId, onSelectPillar }) {
             The Four Pillars of Interview Readiness
           </h2>
           <p className="text-xs sm:text-sm text-[#55515D] max-w-2xl mt-1 leading-relaxed">
-            Derived deterministically from hundreds of verified candidate dossiers. Each pillar corresponds directly to weighted criteria in your readiness score.
+            Derived deterministically from hundreds of verified candidate debriefs. Each pillar corresponds directly to weighted criteria in your readiness score.
           </p>
         </div>
 

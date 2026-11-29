@@ -223,7 +223,7 @@ export function ProfileSettingsClient({ user, initialProfile = null }) {
                 maxLength={160}
                 value={college}
                 onChange={(e) => setCollege(e.target.value)}
-                placeholder="e.g. NIT Surathkal"
+                placeholder="Lovely Professional University (LPU)"
                 className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm focus:outline-none focus:ring-1 focus:ring-brand"
               />
             </div>

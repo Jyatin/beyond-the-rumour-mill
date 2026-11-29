@@ -1,16 +1,16 @@
-﻿import React from "react";
-import { Sparkles, ShieldCheck, HelpCircle, BarChart3, AlertCircle } from "lucide-react";
+import React from "react";
+import { ShieldCheck, HelpCircle, BarChart3, AlertCircle } from "lucide-react";
 
 export function InterviewIntelligence({ consensusData, companyName }) {
   if (!consensusData || !consensusData.snapshot) {
     return (
-      <section className="space-y-4 p-6 border rounded-xl bg-card">
+      <section className="space-y-3 p-5 sm:p-6 border border-[#E5E2DC] rounded-lg bg-white shadow-2xs">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-amber-500" />
-          <h2 className="font-editorial text-2xl tracking-tight">Interview Intelligence</h2>
+          <ShieldCheck className="w-4 h-4 text-[#155A38]" />
+          <h2 className="font-serif text-xl font-bold text-[#1A191D]">Interview Consensus Intelligence</h2>
         </div>
-        <p className="text-sm text-muted-foreground">
-          No consensus intelligence snapshot has been calculated for {companyName} yet. Submitting interview experiences will help build aggregate intelligence.
+        <p className="text-xs text-[#55515D] leading-relaxed">
+          No consensus intelligence snapshot has been calculated for {companyName} yet. Submitting verified interview experiences builds deterministic aggregate signals.
         </p>
       </section>
     );
@@ -19,103 +19,109 @@ export function InterviewIntelligence({ consensusData, companyName }) {
   const { snapshot, publishedTopics = [], publishedQuestions = [], insufficientEvidenceItems = [] } = consensusData;
 
   return (
-    <section className="space-y-8 p-6 md:p-8 border border-border rounded-xl bg-card shadow-sm">
+    <section className="space-y-6 p-5 sm:p-6 border border-[#E5E2DC] rounded-lg bg-white shadow-2xs">
       {/* Header & Signal Philosophy */}
-      <div className="space-y-3 border-b pb-6">
+      <div className="space-y-2.5 border-b border-[#F0EFEA] pb-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
-              <Sparkles className="w-5 h-5" />
+            <div className="p-1.5 rounded-md bg-[#EAF5EF] text-[#155A38] border border-[#155A38]/20">
+              <ShieldCheck className="size-4" />
             </div>
             <div>
-              <h2 className="font-editorial text-2xl md:text-3xl tracking-tight">Interview Intelligence</h2>
-              <p className="text-xs text-muted-foreground">Deterministic evidence consensus for {companyName}</p>
+              <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#1A191D]">Interview Consensus Intelligence</h2>
+              <p className="text-xs text-[#736E7D] font-mono">Deterministic multi-candidate consensus for {companyName}</p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            Signal, not truth
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[10.5px] font-mono font-bold bg-[#FAF7F3] text-[#155A38] border border-[#E5E2DC]">
+            <ShieldCheck className="size-3" />
+            Empirical Consensus
           </span>
         </div>
 
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          Signals represent frequency patterns in independently verified interview reports, calculated with 95% Wilson confidence intervals. These reflect reported experiences, not hiring guarantees.
+        <p className="text-xs text-[#55515D] leading-relaxed max-w-2xl font-sans">
+          Signals represent frequency patterns in independently verified interview reports, calculated with 95% Wilson confidence intervals to eliminate hearsay.
         </p>
       </div>
 
       {/* Verification & Sample Base Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4 rounded-xl bg-muted/40 border">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Evidence Strength</span>
-          <div className="mt-1 flex items-baseline gap-1.5">
-            <span className="text-2xl font-bold text-foreground">{snapshot.verificationScore}</span>
-            <span className="text-xs text-muted-foreground">/ 100</span>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="p-3.5 rounded-md bg-[#FAF7F3] border border-[#E5E2DC] space-y-1">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#736E7D] font-bold block">
+            Evidence Strength
+          </span>
+          <div className="flex items-baseline gap-1">
+            <span className="text-2xl font-serif font-bold text-[#1A191D]">{snapshot.verificationScore}</span>
+            <span className="text-xs font-mono text-[#736E7D]">/ 100</span>
           </div>
-          <p className="text-xs text-muted-foreground mt-1">Based on credibility, recency & coverage</p>
+          <p className="text-[10.5px] text-[#736E7D] font-mono">Credibility &amp; recency weighted</p>
         </div>
 
-        <div className="p-4 rounded-xl bg-muted/40 border">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Report Base</span>
-          <div className="mt-1 flex items-baseline gap-1.5">
-            <span className="text-2xl font-bold text-foreground">{snapshot.totalEligibleExperiences}</span>
-            <span className="text-xs text-muted-foreground">independent reports</span>
+        <div className="p-3.5 rounded-md bg-[#FAF7F3] border border-[#E5E2DC] space-y-1">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#736E7D] font-bold block">
+            Independent Reports
+          </span>
+          <div className="flex items-baseline gap-1">
+            <span className="text-2xl font-serif font-bold text-[#1A191D]">{snapshot.totalEligibleExperiences}</span>
+            <span className="text-xs font-mono text-[#736E7D]">candidate loops</span>
           </div>
-          <p className="text-xs text-muted-foreground mt-1">Effective sample size: {snapshot.totalWeightedExperiences}</p>
+          <p className="text-[10.5px] text-[#736E7D] font-mono">Effective sample size: {snapshot.totalWeightedExperiences}</p>
         </div>
 
-        <div className="p-4 rounded-xl bg-muted/40 border">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Freshness</span>
-          <div className="mt-1 flex items-baseline gap-1.5">
-            <span className="text-lg font-semibold text-foreground">12-mo Decay</span>
+        <div className="p-3.5 rounded-md bg-[#FAF7F3] border border-[#E5E2DC] space-y-1">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#736E7D] font-bold block">
+            Recency Horizon
+          </span>
+          <div className="flex items-baseline gap-1">
+            <span className="text-lg font-serif font-bold text-[#1A191D]">12-Month Decay</span>
           </div>
-          <p className="text-xs text-muted-foreground mt-1">Weighted by exponential recency</p>
+          <p className="text-[10.5px] text-[#736E7D] font-mono">Exponential decay weighting</p>
         </div>
       </div>
 
       {/* Frequent Topics */}
-      <div className="space-y-4">
+      <div className="space-y-3">
         <div className="flex items-center gap-2">
-          <BarChart3 className="w-4 h-4 text-brand" />
-          <h3 className="font-semibold text-lg">Frequent Interview Topics</h3>
+          <BarChart3 className="size-4 text-[#155A38]" />
+          <h3 className="font-serif text-base font-bold text-[#1A191D]">Frequent Interview Topics</h3>
         </div>
 
         {publishedTopics.length > 0 ? (
-          <div className="grid grid-cols-1 gap-3">
+          <div className="grid grid-cols-1 gap-2.5">
             {publishedTopics.map((topic) => {
               const pct = Math.round(topic.weightedPrevalence * 100);
               const lowPct = Math.round(topic.lowerBound * 100);
               const highPct = Math.round(topic.upperBound * 100);
 
               return (
-                <div key={topic.id} className="p-4 rounded-lg border bg-background space-y-2">
+                <div key={topic.id} className="p-3 rounded-md border border-[#E5E2DC] bg-[#FAF7F3]/50 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-medium text-sm">{topic.entityLabel}</span>
+                    <span className="font-medium text-xs text-[#1A191D]">{topic.entityLabel}</span>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-brand">{pct}%</span>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-xs font-bold font-mono text-[#155A38]">{pct}%</span>
+                      <span className="text-[10.5px] font-mono text-[#736E7D]">
                         95% CI: [{lowPct}%–{highPct}%]
                       </span>
                     </div>
                   </div>
 
                   {/* Visual prevalence bar */}
-                  <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-[#E5E2DC] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-brand transition-all duration-500 rounded-full"
+                      className="h-full bg-[#155A38] rounded-full transition-all duration-500"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
 
-                  <div className="flex justify-between items-center text-xs text-muted-foreground pt-1">
+                  <div className="flex justify-between items-center text-[10.5px] font-mono text-[#736E7D] pt-0.5">
                     <span>{topic.reportCount} independent reports</span>
-                    <span>Effective n: {topic.effectiveSampleSize}</span>
+                    <span>Effective sample size: {topic.effectiveSampleSize}</span>
                   </div>
                 </div>
               );
             })}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground italic">
+          <p className="text-xs text-[#736E7D] italic">
             No topics currently meet the 5-report publication threshold.
           </p>
         )}
@@ -123,17 +129,17 @@ export function InterviewIntelligence({ consensusData, companyName }) {
 
       {/* Reported Canonical Questions */}
       {publishedQuestions.length > 0 && (
-        <div className="space-y-4">
+        <div className="space-y-3 pt-2 border-t border-[#F0EFEA]">
           <div className="flex items-center gap-2">
-            <HelpCircle className="w-4 h-4 text-brand" />
-            <h3 className="font-semibold text-lg">Reported Interview Questions</h3>
+            <HelpCircle className="size-4 text-[#155A38]" />
+            <h3 className="font-serif text-base font-bold text-[#1A191D]">Consensus Interview Questions</h3>
           </div>
           <div className="space-y-2">
             {publishedQuestions.map((q) => (
-              <div key={q.id} className="p-3.5 rounded-lg border bg-background flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <p className="text-sm font-medium">{q.entityLabel}</p>
+              <div key={q.id} className="p-3 rounded-md border border-[#E5E2DC] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <p className="font-medium text-[#1A191D] font-sans">{q.entityLabel}</p>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-xs bg-muted px-2 py-0.5 rounded text-muted-foreground">
+                  <span className="font-mono text-[10px] bg-[#FAF7F3] border border-[#E5E2DC] px-2 py-0.5 rounded text-[#55515D]">
                     {q.reportCount} reports
                   </span>
                 </div>
@@ -145,22 +151,22 @@ export function InterviewIntelligence({ consensusData, companyName }) {
 
       {/* Insufficient Evidence Notice */}
       {insufficientEvidenceItems.length > 0 && (
-        <div className="p-4 rounded-lg bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-900/40 space-y-2">
-          <div className="flex items-center gap-2 text-amber-900 dark:text-amber-300 font-medium text-sm">
-            <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-            <span>Emerging Signals (Insufficient Evidence)</span>
+        <div className="p-3.5 rounded-md bg-[#FAF7F3] border border-[#E5E2DC] space-y-1.5">
+          <div className="flex items-center gap-1.5 text-[#1A191D] font-bold text-xs font-mono">
+            <AlertCircle className="size-3.5 text-amber-700" />
+            <span>Emerging Signals (Awaiting Threshold Corroboration)</span>
           </div>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            The following items appeared in fewer than 5 independent reports. They are withheld from aggregate consensus until further reports corroborate them:
+          <p className="text-[11px] text-[#55515D] leading-relaxed">
+            The following items appeared in fewer than 5 independent candidate reports and are withheld from aggregate consensus:
           </p>
           <div className="flex flex-wrap gap-1.5 pt-1">
             {insufficientEvidenceItems.map((item) => (
               <span
                 key={item.id}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-background border text-xs text-muted-foreground"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-[#E5E2DC] text-[10.5px] font-mono text-[#55515D]"
               >
                 {item.entityLabel}
-                <span className="text-[10px] text-amber-600 dark:text-amber-400">({item.reportCount}/5)</span>
+                <span className="text-amber-800 font-bold">({item.reportCount}/5)</span>
               </span>
             ))}
           </div>

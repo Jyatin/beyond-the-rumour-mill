@@ -10,7 +10,7 @@ const STEPS = [{
 }, {
   num: "2",
   action: "Unlock",
-  desc: "authentic interview dossiers and round-by-round intel."
+  desc: "authentic interview reports and round-by-round intel."
 }, {
   num: "3",
   action: "Connect",

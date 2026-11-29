@@ -12,7 +12,7 @@ export default async function AlumniPage() {
   const alumniProfiles = await getAlumniProfiles();
 
   return (
-    <main className="alumni-page min-h-screen bg-[var(--background)]">
+    <main className="alumni-page min-h-screen bg-[#FAF7F3]">
       <AlumniDiscovery alumniProfiles={alumniProfiles} />
     </main>
   );

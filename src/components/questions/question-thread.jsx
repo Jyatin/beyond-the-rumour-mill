@@ -39,54 +39,54 @@ export function QuestionThread({ question, asks = [], answers = [], currentUserI
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* 1. Question Slot Header Card */}
-      <div className="border border-[var(--border)] bg-[#FFFFFF] dark:bg-[var(--surface)] p-6 sm:p-8 rounded-2xl shadow-xs space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
+      <div className="border border-[#E5E2DC] bg-white p-5 sm:p-7 rounded-lg shadow-2xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F0EFEA] pb-3.5">
           <div className="flex items-center gap-2">
-            <span className="type-data text-[11px] font-mono uppercase px-3 py-1 rounded-full bg-[var(--brand-soft)] text-[var(--brand-bright)] font-semibold border border-[var(--brand)]/20">
+            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#FAF7F3] text-[#155A38] font-bold border border-[#E5E2DC]">
               {question.intent.replace(/_/g, " ")}
             </span>
             {question.status === "well_covered" && (
-              <span className="type-data text-[11px] font-mono uppercase px-3 py-1 rounded-full bg-[#4A7768]/10 text-[#4A7768] font-bold border border-[#4A7768]/20 flex items-center gap-1.5">
-                <CheckCircle2 className="size-3.5" /> Well Covered
+              <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#EAF5EF] text-[#155A38] font-bold border border-[#155A38]/20 flex items-center gap-1">
+                <CheckCircle2 className="size-3" /> Consensus Verified
               </span>
             )}
           </div>
-          <div className="flex items-center gap-3 text-[12px] font-mono text-[var(--ink-muted)]">
+          <div className="flex items-center gap-3 text-xs font-mono text-[#736E7D]">
             <span>{question.askCount} candidate ask{question.askCount !== 1 && "s"}</span>
             <span>·</span>
             <span>{question.answerCount} answer{question.answerCount !== 1 && "s"}</span>
           </div>
         </div>
 
-        <h1 className="font-serif text-[28px] sm:text-[34px] font-bold text-[var(--ink)] leading-[1.15] tracking-tight">
+        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#1A191D] leading-tight tracking-tight">
           {question.title}
         </h1>
 
-        {/* Candidate Asks Accordion / List */}
+        {/* Candidate Asks List */}
         {asks.length > 0 && (
           <div className="pt-2">
-            <span className="type-data text-[11.5px] uppercase tracking-wider text-[var(--ink-muted)] font-mono font-semibold block mb-2">
-              Candidate Inquiries ({asks.length}):
+            <span className="text-[11px] uppercase tracking-wider text-[#736E7D] font-mono font-bold block mb-2">
+              Candidate Questions ({asks.length}):
             </span>
             <div className="space-y-2">
               {asks.map((ask) => (
                 <div
                   key={ask.id}
-                  className="p-4 bg-[#F8F8FA] dark:bg-[var(--surface-elevated)] border border-[var(--hairline-soft)] rounded-xl text-[13.5px]"
+                  className="p-3.5 bg-[#FAF7F3] border border-[#E5E2DC] rounded-md text-xs font-sans"
                 >
-                  <div className="flex items-center justify-between text-[11.5px] font-mono text-[var(--muted)] mb-1">
-                    <span className="font-semibold text-[var(--ink)]">{ask.userName || "Candidate"}</span>
+                  <div className="flex items-center justify-between text-[10.5px] font-mono text-[#736E7D] mb-1">
+                    <span className="font-semibold text-[#1A191D]">{ask.userName || "Candidate"}</span>
                     <span>Hiring Cycle: {ask.hiringCycle}</span>
                   </div>
                   {ask.contextBody ? (
-                    <p className="type-body text-[13.5px] text-[var(--ink-muted)] leading-relaxed italic">
-                      “{ask.contextBody}”
+                    <p className="text-xs text-[#55515D] leading-relaxed italic">
+                      &ldquo;{ask.contextBody}&rdquo;
                     </p>
                   ) : (
-                    <p className="type-body text-[12.5px] text-[var(--muted)] italic">
-                      Attached ask to standard question slot.
+                    <p className="text-xs text-[#736E7D] italic">
+                      Attached inquiry to standard placement slot.
                     </p>
                   )}
                 </div>
@@ -97,28 +97,28 @@ export function QuestionThread({ question, asks = [], answers = [], currentUserI
       </div>
 
       {/* 2. Answers Section */}
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h2 className="type-display text-[22px] font-bold text-[var(--ink)]">
-            Alumni Answers ({answers.length})
+      <div className="space-y-4">
+        <div className="flex items-center justify-between border-b border-[#E5E2DC] pb-2">
+          <h2 className="font-serif text-xl font-bold text-[#1A191D]">
+            Verified Alumni Answers ({answers.length})
           </h2>
-          <span className="type-caption text-[12px] text-[var(--muted)] font-mono">
-            Ordered by deterministic evidence score
+          <span className="text-xs text-[#736E7D] font-mono">
+            Deterministic evidence consensus
           </span>
         </div>
 
         {answers.length === 0 ? (
-          <div className="p-8 border border-dashed border-[var(--border)] rounded-xl bg-[#FAFAFA] dark:bg-[var(--surface)] text-center space-y-2">
-            <p className="type-display text-[16px] text-[var(--ink)] font-semibold">
-              No answers submitted yet.
+          <div className="p-8 border border-dashed border-[#E5E2DC] rounded-lg bg-white text-center space-y-2">
+            <p className="font-serif text-base text-[#1A191D] font-bold">
+              No alumni answers submitted yet.
             </p>
-            <p className="type-body text-[13.5px] text-[var(--ink-muted)]">
-              Eligible alumni who interviewed for this role can answer using the composer below.
+            <p className="text-xs text-[#736E7D] max-w-sm mx-auto font-sans">
+              Eligible alumni who interviewed for this role can contribute their first-hand loop below.
             </p>
           </div>
         ) : (
-          <div className="space-y-6">
-            {answers.map((ans, idx) => {
+          <div className="space-y-4">
+            {answers.map((ans) => {
               const seqClaims = (ans.claims || []).filter((c) => c.dimension === "round_sequence");
               const oaModeClaim = (ans.claims || []).find((c) => c.dimension === "oa_mode");
               const oaDiffClaim = (ans.claims || []).find((c) => c.dimension === "oa_difficulty");
@@ -127,41 +127,41 @@ export function QuestionThread({ question, asks = [], answers = [], currentUserI
               return (
                 <div
                   key={ans.id}
-                  className="border border-[var(--border)] bg-[#FFFFFF] dark:bg-[var(--surface)] p-6 sm:p-7 rounded-2xl shadow-xs space-y-4 hover:border-[var(--brand)]/30 transition-all"
+                  className="border border-[#E5E2DC] bg-white p-5 sm:p-6 rounded-lg shadow-2xs space-y-3.5 hover:border-[#155A38]/30 transition-all"
                 >
                   {/* Top Bar: Author, Verification, Score */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F0EFEA] pb-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="type-display text-[16px] font-bold text-[var(--ink)]">
+                        <span className="font-serif text-base font-bold text-[#1A191D]">
                           {ans.authorName}
                         </span>
                         {ans.isVerifiedEmployment && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-mono font-semibold bg-[#4A7768]/10 text-[#4A7768] border border-[#4A7768]/20">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#EAF5EF] text-[#155A38] border border-[#155A38]/20">
                             <ShieldCheck className="size-3" /> Verified Employee
                           </span>
                         )}
                         {ans.basis === "own_interview" ? (
-                          <span className="text-[10.5px] font-mono px-2 py-0.5 rounded-full bg-[var(--brand-soft)] text-[var(--brand-bright)] font-semibold">
-                            First-hand
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#FAF7F3] text-[#155A38] font-bold border border-[#E5E2DC]">
+                            First-hand Loop
                           </span>
                         ) : (
-                          <span className="text-[10.5px] font-mono px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[var(--muted)]">
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-gray-100 text-[#736E7D]">
                             {ans.basis.replace(/_/g, " ")}
                           </span>
                         )}
                       </div>
-                      <p className="type-caption text-[11.5px] text-[var(--muted)] font-mono mt-0.5">
-                        Cycle: {ans.hiringCycle} · {ans.isDated && <span className="text-amber-600 font-semibold">(Dated &gt;3 yrs)</span>}
+                      <p className="text-[11px] text-[#736E7D] font-mono mt-0.5">
+                        Recruitment Cycle: {ans.hiringCycle} · {ans.isDated && <span className="text-amber-700 font-semibold">(Dated &gt;3 yrs)</span>}
                       </p>
                     </div>
 
                     <div className="flex items-center gap-2">
                       <div className="text-right">
-                        <span className="type-mono text-[13px] font-bold text-[var(--brand-bright)]">
+                        <span className="font-mono text-sm font-bold text-[#155A38]">
                           {ans.rankScore} / 100
                         </span>
-                        <span className="type-caption text-[10px] text-[var(--muted)] block font-mono">
+                        <span className="text-[10px] text-[#736E7D] block font-mono">
                           Evidence Score
                         </span>
                       </div>
@@ -170,18 +170,18 @@ export function QuestionThread({ question, asks = [], answers = [], currentUserI
 
                   {/* Round Sequence Flow */}
                   {seqClaims.length > 0 && (
-                    <div className="p-3 bg-[#F8F8FA] dark:bg-[var(--surface-elevated)] border border-[var(--hairline-soft)] rounded-lg space-y-1.5">
-                      <span className="type-data text-[11px] font-mono uppercase tracking-wider text-[var(--ink-muted)] block">
-                        Interview Process ({seqClaims.length} rounds):
+                    <div className="p-3 bg-[#FAF7F3] border border-[#E5E2DC] rounded-md space-y-1">
+                      <span className="text-[10.5px] font-mono uppercase tracking-wider text-[#736E7D] font-bold block">
+                        Interview Round Sequence ({seqClaims.length} rounds):
                       </span>
-                      <div className="flex flex-wrap items-center gap-1.5 text-[12px] font-mono">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono">
                         {seqClaims.map((round, rIdx) => (
                           <span key={rIdx} className="flex items-center gap-1.5">
-                            <span className="px-2.5 py-1 rounded-md bg-[#FFFFFF] dark:bg-[var(--surface)] border border-[var(--border)] font-semibold text-[var(--ink)]">
+                            <span className="px-2.5 py-1 rounded bg-white border border-[#E5E2DC] font-semibold text-[#1A191D]">
                               {round.valueText}
                             </span>
                             {rIdx < seqClaims.length - 1 && (
-                              <span className="text-[var(--muted)]">→</span>
+                              <span className="text-[#736E7D]">→</span>
                             )}
                           </span>
                         ))}
@@ -190,14 +190,14 @@ export function QuestionThread({ question, asks = [], answers = [], currentUserI
                   )}
 
                   {/* Highlights (OA / DSA) */}
-                  <div className="flex flex-wrap gap-2 text-[12px] font-mono">
+                  <div className="flex flex-wrap gap-2 text-xs font-mono">
                     {oaModeClaim && (
-                      <span className="px-2.5 py-1 rounded-md bg-secondary text-secondary-foreground">
+                      <span className="px-2.5 py-1 rounded bg-[#FAF7F3] border border-[#E5E2DC] text-[#55515D]">
                         OA: {oaModeClaim.valueText} {oaDiffClaim ? `(${oaDiffClaim.valueText})` : ""}
                       </span>
                     )}
                     {dsaDiffClaim && (
-                      <span className="px-2.5 py-1 rounded-md bg-[var(--brand-soft)] text-[var(--brand-bright)] font-semibold">
+                      <span className="px-2.5 py-1 rounded bg-[#EAF5EF] border border-[#155A38]/20 text-[#155A38] font-semibold">
                         DSA Level: {dsaDiffClaim.valueText}
                       </span>
                     )}
@@ -205,33 +205,33 @@ export function QuestionThread({ question, asks = [], answers = [], currentUserI
 
                   {/* Free text context */}
                   {ans.body && (
-                    <p className="type-body text-[14.5px] leading-relaxed text-[var(--ink)] pt-1">
+                    <p className="text-xs sm:text-sm leading-relaxed text-[#1A191D] pt-1 font-sans">
                       {ans.body}
                     </p>
                   )}
 
                   {/* Helpful feedback button */}
-                  <div className="pt-2 border-t flex items-center justify-between">
+                  <div className="pt-2 border-t border-[#F0EFEA] flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
                       <Button
                         size="sm"
                         variant="outline"
                         onClick={() => handleMarkHelpful(ans.id)}
                         disabled={helpfulSuccess[ans.id]}
-                        className="rounded-full text-[12px] h-8 px-3.5 gap-1.5"
+                        className="rounded-md text-xs h-7 px-3 gap-1.5 border-[#E5E2DC]"
                       >
-                        <ThumbsUp className="size-3.5" />
+                        <ThumbsUp className="size-3" />
                         <span>Helpful ({helpfulCounts[ans.id] || 0})</span>
                       </Button>
                       {helpfulSuccess[ans.id] && (
-                        <span className="text-[11.5px] text-green-600 font-mono">
+                        <span className="text-xs text-emerald-800 font-mono">
                           ✓ Marked helpful
                         </span>
                       )}
                     </div>
 
                     {feedbackError[ans.id] && (
-                      <span className="text-[11.5px] text-red-600">
+                      <span className="text-xs text-red-600">
                         {feedbackError[ans.id]}
                       </span>
                     )}

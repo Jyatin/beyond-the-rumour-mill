@@ -117,11 +117,11 @@ export function CvManagementClient({ initialCv }) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-6">
         <div>
           <h3 className="font-editorial text-2xl tracking-tight flex items-center gap-2.5">
-            <span>Alumni Resume & CV</span>
+            <span>Resume & CV Management</span>
             {cv ? (
               cv.isShared ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold">
-                  <Globe2 className="size-3" /> Shared with Students
+                  <Globe2 className="size-3" /> Shared
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 rounded-full bg-secondary text-secondary-foreground px-2.5 py-0.5 text-xs font-semibold">
@@ -131,7 +131,7 @@ export function CvManagementClient({ initialCv }) {
             ) : null}
           </h3>
           <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
-            Manage your verified CV document. You control whether students can view and download your CV for mentorship.
+            Manage your verified CV document (PDF, max 5MB). You control whether others can view and download your CV.
           </p>
         </div>
 
@@ -291,7 +291,7 @@ export function CvManagementClient({ initialCv }) {
           <div className="space-y-1">
             <p className="text-sm font-semibold text-foreground">No CV uploaded yet</p>
             <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-              Upload your verified CV (PDF, max 5MB) to share your placement milestones with junior candidates when mentoring.
+              Upload your verified CV (PDF, max 5MB) to attach to your interview experiences or share with peers for mentorship.
             </p>
           </div>
           <Button

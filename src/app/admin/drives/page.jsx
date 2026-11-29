@@ -151,7 +151,7 @@ export default async function AdminDrivesPage() {
                       </Link>
                       <Link href={`/companies/${d.companyId}`}>
                         <Button variant="ghost" size="sm" className="rounded-full text-xs gap-1 text-[#63606B] hover:text-[#111111]">
-                          <span>Dossier</span>
+                          <span>Profile</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </Button>
                       </Link>

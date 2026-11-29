@@ -56,8 +56,8 @@ const ROADMAP_MILESTONES = [
   },
   {
     step: "05",
-    id: "company_dossiers",
-    title: "Target Company Dossiers",
+    id: "company_profiles",
+    title: "Target Company Profiles",
     badge: "Milestone 5",
     status: "upcoming",
     description: "Sync with active on-campus placement drives. Review verified OA coding problem sets and cutoffs.",
@@ -87,7 +87,7 @@ const ROADMAP_MILESTONES = [
     description: "Compensation package breakdown, base vs stock, joining bonus clauses, and transition preparation.",
     estimatedHours: "Completed",
     topics: ["CTC Breakdown", "Stock Units", "Joining Verification", "Give-to-Get"],
-    deliverable: "Publish experience dossier to help juniors",
+    deliverable: "Publish interview debrief to help juniors",
     actionHref: "/experiences/new",
   },
 ];

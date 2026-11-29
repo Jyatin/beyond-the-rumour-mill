@@ -27,10 +27,7 @@ export async function getMyCv() {
 }
 
 export async function getAlumniCvAccess(targetUserId: string) {
-  const viewer = await getCurrentUser();
-  if (!viewer) {
-    return { allowed: false, reason: "unauthenticated", cv: null };
-  }
+  const viewer = await getCurrentUser().catch(() => null);
 
   const results = await db
     .select()
@@ -44,13 +41,17 @@ export async function getAlumniCvAccess(targetUserId: string) {
   }
 
   // Owner or Admin always has access
-  if (viewer.id === targetUserId || viewer.role === "admin") {
+  if (viewer && (viewer.id === targetUserId || viewer.role === "admin")) {
     return { allowed: true, reason: "authorized", cv };
   }
 
-  // Students/Others can only access if explicitly shared
+  // Students and campus viewers can access if explicitly shared
   if (cv.isShared) {
     return { allowed: true, reason: "shared", cv };
+  }
+
+  if (!viewer) {
+    return { allowed: false, reason: "unauthenticated", cv: null };
   }
 
   return { allowed: false, reason: "private", cv: null };

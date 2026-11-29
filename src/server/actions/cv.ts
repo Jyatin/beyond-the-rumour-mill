@@ -12,10 +12,6 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 export async function uploadCvAction(formData: FormData) {
   const user = await requireUser();
 
-  if (user.role !== "alumni" && user.role !== "admin") {
-    throw new Error("Unauthorized: Only alumni accounts can manage a CV");
-  }
-
   const file = formData.get("file");
   if (!file || !(file instanceof File)) {
     throw new Error("No CV file provided");
@@ -104,10 +100,6 @@ export async function uploadCvAction(formData: FormData) {
 export async function toggleCvSharingAction(isShared: boolean) {
   const user = await requireUser();
 
-  if (user.role !== "alumni" && user.role !== "admin") {
-    throw new Error("Unauthorized: Only alumni accounts can manage CV sharing");
-  }
-
   const existing = await db
     .select()
     .from(alumniCvs)
@@ -137,10 +129,6 @@ export async function toggleCvSharingAction(isShared: boolean) {
 
 export async function deleteCvAction() {
   const user = await requireUser();
-
-  if (user.role !== "alumni" && user.role !== "admin") {
-    throw new Error("Unauthorized: Only alumni accounts can delete a CV");
-  }
 
   const existing = await db
     .select()

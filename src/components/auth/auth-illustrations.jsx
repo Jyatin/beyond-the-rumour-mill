@@ -255,7 +255,7 @@ export function LoginEditorialArtwork({
         <g transform="translate(230 150) rotate(-4)">
           <rect x="0" y="0" width="125" height="110" rx="4" fill="#FFFFFF" stroke="#111016" strokeWidth="2.2" />
           <text x="10" y="20" fill="#111016" fontFamily="var(--font-mono)" fontSize="9" fontWeight="bold">
-            INTERVIEW DOSSIER
+            INTERVIEW REPORT
           </text>
           <path d="M10 32 H110 M10 44 H95 M10 56 H105" stroke="#DED7E8" strokeWidth="1.8" strokeLinecap="round" />
           <g transform="translate(10 68)">

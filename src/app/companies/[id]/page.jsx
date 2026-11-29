@@ -14,9 +14,7 @@ import { DriveApplyButton } from "@/components/companies/drive-apply-button";
 import { calculateReadinessScore, extractDrivePreparationProfile } from "@/server/readiness/calculator";
 import { ReadinessScoreCard } from "@/components/companies/readiness-score-card";
 import { CompanyDossierHero } from "@/components/companies/company-dossier-hero";
-import { EmptyStateEditorial } from "@/components/ui/editorial-illustrations";
-import Image from "next/image";
-import { MapPin, Sparkles, UserCheck } from "lucide-react";
+import { MapPin, UserCheck, Calendar, ArrowUpRight, CheckCircle2, Briefcase } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -75,9 +73,9 @@ export default async function CompanyPage({ params }) {
   });
 
   return (
-    <div className="min-h-screen bg-[var(--background)]">
-      <div className="mx-auto max-w-[1360px] py-8 sm:py-12 px-4 sm:px-6 md:px-8 space-y-10">
-        {/* Master Two-Column Company Dossier Hero */}
+    <div className="min-h-screen bg-[#FAF7F3]">
+      <div className="mx-auto max-w-[1360px] py-8 sm:py-10 px-4 sm:px-6 md:px-8 space-y-8">
+        {/* Master Corporate Overview Header */}
         <CompanyDossierHero
           companyName={data.company.name}
           industry={data.company.industry || "Campus Hiring"}
@@ -85,40 +83,39 @@ export default async function CompanyPage({ params }) {
           drivesCount={placementDrives.length}
           alumniCount={data.alumni.length}
         />
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-          {/* Main 2-Column Content */}
-          <div className="lg:col-span-2 space-y-10">
-            {/* Phase 3.3: Interview Intelligence ("Signal, not truth") */}
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Main Content (8 cols) */}
+          <div className="lg:col-span-8 space-y-8">
+            {/* 1. Interview Intelligence */}
             <InterviewIntelligence
               consensusData={consensusData}
               companyName={data.company.name}
             />
 
-            {/* Preparation Section */}
+            {/* 2. Preparation Command Center */}
             {user && (
-              <section className="space-y-6 p-6 rounded-2xl border border-[#ECEAE5] bg-[#FFFFFF] dark:bg-[var(--surface)] shadow-2xs">
-                <div className="flex items-center justify-between border-b border-[#ECEAE5] pb-4">
+              <section className="p-6 rounded-xl border border-gray-200/90 bg-white space-y-5 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
                   <div>
-                    <h2 className="font-editorial text-2xl font-bold text-[#111111] dark:text-foreground">
-                      Preparation Command Center
+                    <h2 className="font-serif text-xl sm:text-2xl font-bold text-gray-900">
+                      Preparation &amp; Readiness
                     </h2>
-                    <p className="text-xs text-[#63606B] mt-0.5">
-                      Tailored checklist and readiness index for {data.company.name}.
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      Tailored curriculum goals and readiness index for {data.company.name}.
                     </p>
                   </div>
-                  <Sparkles className="size-5 text-[#1B635C]" />
+                  <GeneratePrepPlanButton
+                    companyId={companyId}
+                    companyName={data.company.name}
+                    driveId={placementDrives[0]?.id}
+                    hasTasks={companyPrepItems.length > 0}
+                  />
                 </div>
 
                 <ReadinessScoreCard
                   readiness={readiness}
                   companyName={data.company.name}
-                />
-
-                <GeneratePrepPlanButton
-                  companyId={companyId}
-                  companyName={data.company.name}
-                  driveId={placementDrives[0]?.id}
-                  hasTasks={companyPrepItems.length > 0}
                 />
 
                 <PreparationChecklist
@@ -130,155 +127,110 @@ export default async function CompanyPage({ params }) {
               </section>
             )}
 
-            {/* Placement Drives Section */}
-            <section className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="font-editorial text-2xl font-bold text-[#111111] dark:text-foreground">
-                    Placement Drives &amp; Eligibility
-                  </h2>
-                  <p className="text-xs text-[#63606B] mt-0.5">
-                    Official on-campus and virtual hiring windows.
-                  </p>
-                </div>
+            {/* 3. Placement Drives & Official Windows */}
+            <section className="p-6 rounded-xl border border-gray-200/90 bg-white space-y-5 shadow-xs">
+              <div className="border-b border-gray-100 pb-3">
+                <h2 className="font-serif text-xl sm:text-2xl font-bold text-gray-900">
+                  Placement Drives &amp; Eligibility
+                </h2>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Official on-campus and virtual recruitment schedules at LPU.
+                </p>
               </div>
 
               {placementDrives.length > 0 ? (
-                <div className="space-y-6">
+                <div className="space-y-4">
                   {placementDrives.map((drive) => (
                     <div
                       key={drive.id}
-                      className="p-6 border border-[#ECEAE5] rounded-2xl bg-[#FFFFFF] dark:bg-[var(--surface)] space-y-5 shadow-2xs hover:border-[#1B635C]/30 transition-colors"
+                      className="p-5 border border-gray-200/80 rounded-lg bg-gray-50/50 space-y-4 hover:border-gray-300 transition-colors"
                     >
-                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 border-b border-[#ECEAE5] pb-4">
-                        <div>
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="text-[11px] font-mono font-semibold uppercase px-2.5 py-0.5 rounded-full bg-[#FAF7F3] border border-[#EBE4D8] text-[#1A191D]">
+                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 border-b border-gray-200/60 pb-3">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-serif font-bold text-base text-gray-900">
                               {drive.season || "Placement Drive"}
                             </span>
                             {drive.status && (
                               <span
-                                className={`text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full border ${
-                                  drive.status === "Open"
-                                    ? "bg-[#D4E8DC] text-[#17563F] border-[#17563F]/20"
-                                    : "bg-[#D8E2F2] text-[#1B2540] border-[#1B2540]/20"
-                                }`}
+                                className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded border ${drive.status === "Open"
+                                  ? "bg-emerald-50 text-emerald-800 border-emerald-200/80"
+                                  : "bg-blue-50 text-blue-800 border-blue-200/80"
+                                  }`}
                               >
                                 ● {drive.status}
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-[#63606B]">
+                          <p className="text-xs text-gray-500 font-mono">
                             {drive.date || "Date TBA"}
                             {drive.location ? ` · ${drive.location}` : ""}
-                            {drive.deadline ? ` · Deadline: ${drive.deadline}` : ""}
+                            {drive.deadline ? ` · Registration Deadline: ${drive.deadline}` : ""}
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-3">
-                          <DriveApplyButton
-                            driveId={drive.id}
-                            driveStatus={drive.status}
-                            companyName={data.company.name}
-                            existingApplication={userApplicationsMap[drive.id]}
-                            user={user}
-                          />
-                        </div>
+                        <DriveApplyButton
+                          driveId={drive.id}
+                          driveStatus={drive.status}
+                          companyName={data.company.name}
+                          existingApplication={userApplicationsMap[drive.id]}
+                          user={user}
+                        />
                       </div>
 
                       {drive.eligibleStudentInformation && (
-                        <div className="p-3.5 rounded-xl bg-[#FAF7F3] border border-[#EBE4D8] text-xs space-y-1">
-                          <h4 className="font-mono text-[10.5px] uppercase tracking-wider text-[#63606B] font-semibold">
-                            Eligible Students &amp; Criteria
-                          </h4>
-                          <p className="text-[#111111] leading-relaxed">
+                        <div className="p-3 rounded bg-white border border-gray-200/70 text-xs space-y-1">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-gray-500 font-bold block">
+                            Eligibility Cutoffs &amp; Criteria
+                          </span>
+                          <p className="text-gray-800 leading-relaxed font-sans">
                             {drive.eligibleStudentInformation}
                           </p>
                         </div>
                       )}
 
                       {drive.roles && drive.roles.length > 0 && (
-                        <div className="space-y-3">
-                          <h4 className="font-mono text-[10.5px] uppercase tracking-wider text-[#63606B] font-semibold">
-                            Roles in this Drive ({drive.roles.length})
-                          </h4>
-                          <div className="grid grid-cols-1 gap-3">
+                        <div className="space-y-2">
+                          <span className="font-mono text-[10.5px] uppercase tracking-wider text-gray-500 font-bold block">
+                            Designated Hiring Roles ({drive.roles.length})
+                          </span>
+                          <div className="grid grid-cols-1 gap-2.5">
                             {drive.roles.map((dr) => (
                               <div
                                 key={dr.id}
-                                className="p-4 rounded-xl bg-[#FAF9F6] border border-[#ECEAE5] space-y-3"
+                                className="p-3.5 rounded bg-white border border-gray-200/80 space-y-2 text-xs"
                               >
-                                <div className="flex flex-wrap justify-between items-start gap-2">
-                                  <div>
-                                    <h5 className="font-semibold text-sm text-[#111111]">
-                                      {dr.title}
-                                    </h5>
-                                    {dr.location && (
-                                      <p className="text-xs text-[#63606B] flex items-center gap-1 mt-0.5">
-                                        <MapPin className="size-3" />
-                                        <span>{dr.location}</span>
-                                      </p>
-                                    )}
-                                  </div>
+                                <div className="flex flex-wrap justify-between items-center gap-2">
+                                  <h5 className="font-semibold text-gray-900 text-sm">
+                                    {dr.title}
+                                  </h5>
                                   <div className="flex gap-2">
                                     {dr.employmentType && (
-                                      <span className="text-[11px] font-mono bg-white border border-[#ECEAE5] px-2 py-0.5 rounded-md text-[#111111]">
+                                      <span className="font-mono text-[11px] bg-gray-100 px-2 py-0.5 rounded text-gray-700">
                                         {dr.employmentType}
                                       </span>
                                     )}
                                     {dr.ctc && (
-                                      <span className="text-[11px] font-mono font-bold bg-[#D4E8DC] text-[#17563F] border border-[#17563F]/20 px-2.5 py-0.5 rounded-md">
-                                        {dr.ctc}
+                                      <span className="font-mono text-[11px] font-bold bg-teal-50 text-[#1B635C] border border-teal-200/70 px-2.5 py-0.5 rounded">
+                                        CTC: {dr.ctc}
                                       </span>
                                     )}
                                   </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#ECEAE5] text-xs">
-                                  <div>
-                                    <h6 className="font-mono text-[10px] uppercase tracking-wider text-[#63606B] font-semibold mb-1.5">
-                                      ELIGIBILITY
-                                    </h6>
-                                    {dr.eligibility ? (
-                                      <ul className="space-y-1 text-[#4A4752]">
-                                        {dr.eligibility.cgpa && (
-                                          <li>• CGPA Cutoff: <strong className="text-[#111111]">{dr.eligibility.cgpa}</strong></li>
-                                        )}
-                                        {dr.eligibility.branches && dr.eligibility.branches.length > 0 && (
-                                          <li>• Branches: {dr.eligibility.branches.join(", ")}</li>
-                                        )}
-                                        {dr.eligibility.backlog && (
-                                          <li>• Active Backlogs: {dr.eligibility.backlog}</li>
-                                        )}
-                                        {dr.eligibility.otherCriteria && (
-                                          <li>• {dr.eligibility.otherCriteria}</li>
-                                        )}
-                                      </ul>
-                                    ) : (
-                                      <p className="text-[#63606B] italic">No specific eligibility listed.</p>
+                                {dr.eligibility && (
+                                  <div className="text-[11.5px] text-gray-600 flex flex-wrap gap-x-4 gap-y-1 pt-1 border-t border-gray-100">
+                                    {dr.eligibility.cgpa && (
+                                      <span>CGPA Cutoff: <strong className="text-gray-900">{dr.eligibility.cgpa}</strong></span>
+                                    )}
+                                    {dr.eligibility.branches?.length > 0 && (
+                                      <span>Branches: {dr.eligibility.branches.join(", ")}</span>
+                                    )}
+                                    {dr.eligibility.backlog && (
+                                      <span>Active Backlogs: {dr.eligibility.backlog}</span>
                                     )}
                                   </div>
-
-                                  <div>
-                                    <h6 className="font-mono text-[10px] uppercase tracking-wider text-[#63606B] font-semibold mb-1.5">
-                                      PREPARATION SKILLS
-                                    </h6>
-                                    {dr.preparation?.requiredSkills && dr.preparation.requiredSkills.length > 0 ? (
-                                      <div className="flex flex-wrap gap-1">
-                                        {dr.preparation.requiredSkills.map((s) => (
-                                          <span
-                                            key={s}
-                                            className="px-2 py-0.5 bg-white border border-[#ECEAE5] rounded text-[11px] text-[#111111]"
-                                          >
-                                            {s}
-                                          </span>
-                                        ))}
-                                      </div>
-                                    ) : (
-                                      <p className="text-[#63606B] italic">Review interview experiences below.</p>
-                                    )}
-                                  </div>
-                                </div>
+                                )}
                               </div>
                             ))}
                           </div>
@@ -288,22 +240,21 @@ export default async function CompanyPage({ params }) {
                   ))}
                 </div>
               ) : (
-                <EmptyStateEditorial
-                  title="No active placement drives"
-                  description="No upcoming placement drives currently registered for this employer. Training &amp; Placement officers can configure drives from the portal."
-                />
+                <p className="text-xs text-gray-500 py-4 italic">
+                  No upcoming placement drives currently registered for this employer.
+                </p>
               )}
             </section>
 
-            {/* Questions Section */}
-            <section className="space-y-6">
-              <div className="flex items-center justify-between border-b border-[#ECEAE5] pb-4">
+            {/* 4. Placement Questions */}
+            <section className="p-6 rounded-xl border border-gray-200/90 bg-white space-y-5 shadow-xs">
+              <div className="flex items-center justify-between border-b border-gray-100 pb-3">
                 <div>
-                  <h2 className="font-editorial text-2xl font-bold text-[#111111] dark:text-foreground">
-                    Placement Question Slots
+                  <h2 className="font-serif text-xl sm:text-2xl font-bold text-gray-900">
+                    Interview Discussion Slots
                   </h2>
-                  <p className="text-xs text-[#63606B] mt-0.5">
-                    Shared inquiries answered by verified {data.company.name} alumni.
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Structured inquiries answered by verified {data.company.name} alumni.
                   </p>
                 </div>
                 <QuestionSlotDialog
@@ -314,130 +265,153 @@ export default async function CompanyPage({ params }) {
               </div>
 
               {companyQuestionSlots.length > 0 ? (
-                <div className="space-y-3">
+                <div className="divide-y divide-gray-100 border border-gray-200/80 rounded-lg overflow-hidden bg-white">
                   {companyQuestionSlots.map((q) => (
                     <Link
                       key={q.id}
                       href={`/questions/${q.id}`}
-                      className="group block p-4 border border-[#ECEAE5] rounded-xl bg-[#FFFFFF] dark:bg-[var(--surface)] hover:border-[#1B635C]/50 hover:shadow-2xs transition-all"
+                      className="block p-4 hover:bg-gray-50 transition-colors"
                     >
-                      <div className="flex justify-between items-start mb-1.5">
-                        <span className="text-[10.5px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-[#FAF7F3] border border-[#EBE4D8] text-[#1A191D] font-semibold">
+                      <div className="flex justify-between items-start gap-2 mb-1">
+                        <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-semibold">
                           {q.intent.replace(/_/g, " ")}
                         </span>
-                        <span className="text-xs text-[#63606B] font-mono">
+                        <span className="text-[11px] text-gray-500 font-mono">
                           {q.askCount} ask{q.askCount !== 1 && "s"} · {q.answerCount} answer{q.answerCount !== 1 && "s"}
                         </span>
                       </div>
-                      <p className="font-semibold text-base text-[#111111] group-hover:text-[#1B635C] transition-colors">
+                      <p className="font-semibold text-sm text-gray-900 hover:text-[#1B635C] transition-colors">
                         {q.title}
                       </p>
                     </Link>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-[#63606B] italic">No question slots opened yet for this company.</p>
+                <p className="text-xs text-gray-500 py-4 italic">
+                  No question slots opened yet for this company.
+                </p>
               )}
             </section>
 
-            {/* Recent Experiences */}
-            <section className="space-y-6">
-              <h2 className="font-editorial text-2xl font-bold text-[#111111] dark:text-foreground">
-                Recent Verified Experiences
-              </h2>
+            {/* 5. Recent Verified Experiences */}
+            <section className="p-6 rounded-xl border border-gray-200/90 bg-white space-y-5 shadow-xs">
+              <div className="border-b border-gray-100 pb-3">
+                <h2 className="font-serif text-xl sm:text-2xl font-bold text-gray-900">
+                  Verified Candidate Reports ({data.experiences.length})
+                </h2>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  First-hand interview rounds and questions submitted by candidates.
+                </p>
+              </div>
+
               {data.experiences.length > 0 ? (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {data.experiences.map((exp) => (
                     <div
                       key={exp.id}
-                      className="p-5 border border-[#ECEAE5] rounded-2xl bg-[#FFFFFF] dark:bg-[var(--surface)] space-y-3 shadow-2xs hover:border-[#1B635C]/30 transition-all"
+                      className="p-4 border border-gray-200/80 rounded-lg bg-gray-50/40 space-y-2.5 hover:border-gray-300 transition-colors"
                     >
-                      <div className="flex justify-between items-start">
+                      <div className="flex justify-between items-start gap-2">
                         <div>
-                          <h3 className="font-semibold text-base text-[#111111]">
+                          <h4 className="font-semibold text-sm text-gray-900">
                             {exp.role}
-                          </h3>
-                          <p className="text-xs text-[#63606B]">
-                            {exp.type} • {exp.year}
+                          </h4>
+                          <p className="text-[11px] text-gray-500 font-mono mt-0.5">
+                            {exp.type} · Batch {exp.year}
                           </p>
                         </div>
                         <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-mono font-semibold border ${
-                            exp.verificationStatus === "verified"
-                              ? "bg-[#D4E8DC] text-[#17563F] border-[#17563F]/20"
-                              : "bg-[#FAF7F3] text-[#1A191D] border-[#EBE4D8]"
-                          }`}
+                          className={`inline-flex items-center rounded px-2 py-0.5 text-[10.5px] font-mono font-semibold border ${exp.verificationStatus === "verified"
+                            ? "bg-emerald-50 text-emerald-800 border-emerald-200/80"
+                            : "bg-gray-100 text-gray-700 border-gray-200/80"
+                            }`}
                         >
-                          {exp.verificationStatus === "verified" ? "✓ Verified" : "Community"}
+                          {exp.verificationStatus === "verified" ? "✓ Verified Loop" : "Community Report"}
                         </span>
                       </div>
-                      <p className="text-sm leading-relaxed text-[#4A4752]">
-                        {exp.summary}
-                      </p>
-                      <div className="flex items-center gap-4 text-xs text-[#63606B] pt-2 border-t border-[#ECEAE5]">
-                        <span>{exp.rounds} rounds</span>
-                        <span>Difficulty: <strong className="text-[#111111]">{exp.difficulty}</strong></span>
-                        <span>{exp.helpfulCount || 0} found helpful</span>
+
+                      {exp.summary && (
+                        <p className="text-xs leading-relaxed text-gray-600 line-clamp-3">
+                          {exp.summary}
+                        </p>
+                      )}
+
+                      <div className="flex items-center justify-between pt-2 border-t border-gray-200/60 text-xs">
+                        <div className="flex items-center gap-3 font-mono text-[11px] text-gray-500">
+                          <span>{exp.rounds} rounds</span>
+                          <span>•</span>
+                          <span>Difficulty: <strong className="text-gray-800">{exp.difficulty}</strong></span>
+                        </div>
+                        <Link
+                          href={`/experiences/${exp.id}`}
+                          className="font-semibold text-xs text-[#1B635C] hover:underline"
+                        >
+                          Full Breakdown →
+                        </Link>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-[#63606B] italic">No experiences submitted yet for this company.</p>
+                <p className="text-xs text-gray-500 py-4 italic">
+                  No candidate experiences submitted yet for this company.
+                </p>
               )}
             </section>
           </div>
 
-          {/* Sidebar */}
-          <div className="space-y-8">
-            {/* Roles Card */}
-            <div className="p-6 rounded-2xl border border-[#ECEAE5] bg-[#FFFFFF] dark:bg-[var(--surface)] space-y-4 shadow-2xs">
-              <h3 className="font-editorial text-xl font-bold text-[#111111]">
-                Target Hiring Roles
+          {/* Sidebar (4 cols) */}
+          <div className="lg:col-span-4 space-y-6">
+            {/* Roles Directory */}
+            <div className="p-5 rounded-xl border border-gray-200/90 bg-white space-y-3.5 shadow-xs">
+              <h3 className="font-serif text-lg font-bold text-gray-900">
+                Primary Recruitment Profiles
               </h3>
               {data.roles && data.roles.length > 0 ? (
-                <ul className="space-y-2">
+                <ul className="divide-y divide-gray-100 text-xs">
                   {data.roles.map((r) => (
                     <li
                       key={r.id}
-                      className="text-xs font-medium py-2 border-b border-[#ECEAE5] last:border-0 text-[#4A4752] flex items-center justify-between"
+                      className="py-2.5 flex items-center justify-between text-gray-700 font-medium"
                     >
                       <span>{r.title}</span>
-                      <span className="text-[10px] font-mono text-[#1B635C]">Active</span>
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-gray-100 text-gray-600">
+                        Campus Loop
+                      </span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-xs text-[#63606B] italic">General Engineering &amp; Product roles.</p>
+                <p className="text-xs text-gray-500 italic">Standard Engineering &amp; Product roles.</p>
               )}
             </div>
 
-            {/* Alumni Network Card */}
-            <div className="p-6 rounded-2xl border border-[#ECEAE5] bg-[#FFFFFF] dark:bg-[var(--surface)] space-y-4 shadow-2xs">
-              <div className="flex items-center justify-between">
-                <h3 className="font-editorial text-xl font-bold text-[#111111]">
+            {/* Placed Alumni Network */}
+            <div className="p-5 rounded-xl border border-gray-200/90 bg-white space-y-3.5 shadow-xs">
+              <div className="flex items-center justify-between border-b border-gray-100 pb-2">
+                <h3 className="font-serif text-lg font-bold text-gray-900">
                   Placed Alumni ({data.alumni.length})
                 </h3>
-                <Link href="/alumni" className="text-xs text-[#1B635C] hover:underline font-medium">
-                  View All →
+                <Link href="/alumni" className="text-xs text-[#1B635C] hover:underline font-semibold font-mono">
+                  Directory →
                 </Link>
               </div>
 
               {data.alumni.length > 0 ? (
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {data.alumni.map((alumnus) => (
                     <div
                       key={alumnus.id}
-                      className="flex gap-3 items-center p-2.5 rounded-xl bg-[#FAF9F6] border border-[#ECEAE5]"
+                      className="flex gap-3 items-center p-2.5 rounded-lg bg-gray-50/80 border border-gray-200/70"
                     >
-                      <div className="size-9 rounded-full bg-[#1B635C] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                      <div className="size-8 rounded-full bg-[#1B635C] text-white flex items-center justify-center font-bold text-xs shrink-0">
                         {alumnus.name.charAt(0)}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-semibold text-[#111111] truncate">
+                        <p className="text-xs font-semibold text-gray-900 truncate">
                           {alumnus.name}
                         </p>
-                        <p className="text-[11px] text-[#63606B] truncate">
+                        <p className="text-[11px] text-gray-500 truncate">
                           {alumnus.role}
                         </p>
                       </div>
@@ -445,36 +419,27 @@ export default async function CompanyPage({ params }) {
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-[#63606B] italic">No verified alumni profiles yet.</p>
+                <p className="text-xs text-gray-500 italic">No alumni profiles registered yet.</p>
               )}
             </div>
 
-            {/* Rehearse with Company Mentors Card with Editorial Illustration */}
-            <div className="p-6 rounded-2xl border border-[#D4E8DC] bg-gradient-to-br from-[#FAFDFB] to-[#E9F5EF] space-y-4 shadow-2xs">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#D4E8DC] bg-white">
-                <Image
-                  src="/assets/alumni-student-dialogue-editorial.png"
-                  alt={`Mock interview session with verified ${data.company.name} alumni`}
-                  fill
-                  sizes="320px"
-                  className="object-cover"
-                />
-              </div>
+            {/* 1-on-1 Alumni Technical Mock Action */}
+            <div className="p-5 rounded-xl border border-teal-200/80 bg-teal-50/40 space-y-3 shadow-xs">
               <div className="space-y-1">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#17563F] font-bold block">
-                  1-on-1 Rehearsal
+                <span className="text-[10.5px] font-mono uppercase tracking-wider text-[#1B635C] font-bold block">
+                  Peer Mentorship
                 </span>
-                <h4 className="font-editorial text-lg font-bold text-[#111111]">
+                <h4 className="font-serif text-base font-bold text-gray-900">
                   Rehearse {data.company.name} Rounds
                 </h4>
-                <p className="text-xs text-[#4A4752] leading-relaxed">
-                  Book a simulated technical interview with verified alumni who cleared this exact company loop.
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  Request a structured technical mock interview with verified alumni who successfully cleared this recruitment cycle.
                 </p>
               </div>
-              <Link href="/alumni" className="block">
-                <button className="w-full bg-[#1B635C] hover:bg-[#154D48] text-white text-xs font-semibold py-2.5 px-4 rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5">
+              <Link href="/alumni" className="block pt-1">
+                <button className="w-full bg-[#1B635C] hover:bg-[#154D48] text-white text-xs font-semibold py-2.5 px-3 rounded-lg shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                   <UserCheck className="size-3.5" />
-                  <span>Book Alumni Mock</span>
+                  <span>Request Alumni Mock</span>
                 </button>
               </Link>
             </div>

@@ -5,20 +5,12 @@ import { alumniProfiles } from "@/server/db/schema";
 import { redirect } from "next/navigation";
 import { VerificationClient } from "@/components/profile/verification-client";
 import { ProfileSettingsClient } from "@/components/profile/profile-settings-client";
-import { MentorshipManagementClient } from "@/components/profile/mentorship-client";
 import { GiveToGetBanner } from "@/components/profile/give-to-get-banner";
 import { PreparationChecklist } from "@/components/profile/preparation-checklist";
 import { CvManagementClient } from "@/components/profile/cv-management-client";
 import { getMyCv } from "@/server/queries/cv";
 import { getProfileByUserId } from "@/server/queries/profiles";
 import { getEvidenceForEmployment } from "@/server/queries/verification";
-import { 
-  getMyMentorshipRequests, 
-  getMentorshipRequestsForMentor, 
-  getMySlots, 
-  getMyBookings, 
-  getBookingsForMentor 
-} from "@/server/queries/mentorship";
 import { getMyContributionStatus } from "@/server/queries/contribution";
 import { getPreparationItems } from "@/server/queries/preparation";
 import { getMyDriveApplications } from "@/server/queries/placement";
@@ -76,12 +68,6 @@ export default async function ProfilePage() {
     }
   }
 
-  // Load mentorship & mock interview data based on role
-  let myRequests = [];
-  let mentorRequests = [];
-  let mySlots = [];
-  let myBookings = [];
-  let mentorBookings = [];
   let myCv = null;
   let myApplications = [];
 
@@ -89,15 +75,7 @@ export default async function ProfilePage() {
     if (user.role === "student" || user.role === "admin") {
       myApplications = await getMyDriveApplications(user.id);
     }
-    if (user.role === "student") {
-      myRequests = await getMyMentorshipRequests();
-      myBookings = await getMyBookings();
-    } else if (user.role === "alumni" || user.role === "admin") {
-      mentorRequests = await getMentorshipRequestsForMentor();
-      mySlots = await getMySlots();
-      mentorBookings = await getBookingsForMentor();
-      myCv = await getMyCv();
-    }
+    myCv = await getMyCv();
   } catch (err) {
     console.error("Failed to load profile records:", err);
   }
@@ -187,26 +165,9 @@ export default async function ProfilePage() {
           <ProfileSettingsClient user={user} initialProfile={userProfile} />
         </section>
 
-        {/* Alumni Resume & CV Management */}
-        {(user.role === "alumni" || user.role === "admin") && (
-          <section className="space-y-4 p-6 rounded-2xl border border-[#ECEAE5] bg-[#FFFFFF] dark:bg-[var(--surface)] shadow-2xs">
-            <CvManagementClient initialCv={myCv} />
-          </section>
-        )}
-
-        {/* Mentorship & Mock Interviews Hub */}
+        {/* Resume & CV Management */}
         <section className="space-y-4 p-6 rounded-2xl border border-[#ECEAE5] bg-[#FFFFFF] dark:bg-[var(--surface)] shadow-2xs">
-          <h2 className="font-editorial text-2xl font-bold text-[#111111] dark:text-foreground">
-            Mentorship &amp; Mock Interviews
-          </h2>
-          <MentorshipManagementClient
-            role={user.role}
-            myRequests={myRequests}
-            mentorRequests={mentorRequests}
-            mySlots={mySlots}
-            myBookings={myBookings}
-            mentorBookings={mentorBookings}
-          />
+          <CvManagementClient initialCv={myCv} />
         </section>
 
         {(user.role === "alumni" || user.role === "admin") && alumniProfile && (

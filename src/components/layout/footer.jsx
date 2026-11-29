@@ -25,7 +25,7 @@ export function SiteFooter() {
             Make better career decisions with <em className="italic text-[#E9B9B7]">better information.</em>
           </h3>
           <p className="type-body mt-6 max-w-[44ch] text-[15px] leading-relaxed text-white/70">
-            Beyond the Rumour Mill is a student-built, community-verified intelligence record designed to replace hearsay with authentic interview experiences.
+            Beyond the Rumour Mill is an open placement intelligence initiative built specifically for students and alumni of Lovely Professional University (LPU), Punjab. Built to replace hearsay with authentic, verified campus recruitment debriefs.
           </p>
           <div className="mt-8 flex items-center gap-3">
             <span className="type-data text-[11px] text-white/50">2026 ARCHIVE EDITION</span>
@@ -52,7 +52,7 @@ export function SiteFooter() {
             </p>
             <ul className="space-y-3 type-body text-[14px] text-white/75">
               <li><Link href="/experiences/new" className="hover:text-white transition-colors">Share Interview Rounds</Link></li>
-              <li><Link href="/alumni" className="hover:text-white transition-colors">Become a Mentor</Link></li>
+              <li><Link href="/alumni" className="hover:text-white transition-colors">Alumni Directory</Link></li>
             </ul>
           </div>
 
@@ -72,7 +72,7 @@ export function SiteFooter() {
 
       <div className="mt-16 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
         <p className="type-caption text-[12.5px] text-white/50">
-          Open archive for university students. No sponsored rankings. No paywalled experiences.
+          Dedicated placement intelligence archive for Lovely Professional University (LPU), Jalandhar - Delhi G.T. Road, Phagwara, Punjab.
         </p>
         <div className="flex items-center gap-6">
           <Link href="/terms" className="type-caption text-[12.5px] text-white/50 hover:text-white transition-colors">Terms</Link>

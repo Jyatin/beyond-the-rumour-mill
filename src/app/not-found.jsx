@@ -8,10 +8,10 @@ export default function NotFoundPage() {
         404 · Page Not Found
       </p>
       <h1 className="type-display text-4xl sm:text-5xl text-[var(--foreground)] leading-[1.05]">
-        We couldn&apos;t find that dossier.
+        We couldn&apos;t find that page.
       </h1>
       <p className="type-body text-[15.5px] text-[var(--muted)] max-w-md mx-auto leading-relaxed">
-        The company dossier, experience report, or page you requested does not exist or may have been moved.
+        The company profile, experience report, or page you requested does not exist or may have been moved.
       </p>
       <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
         <Link

@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, ArrowRight, Loader2, KeyRound, X } from "lucide-react";
-import { GoogleIcon, LinkedInIcon } from "./auth-illustrations";
 import { useAuthToast } from "./auth-toast";
 import { authClient } from "@/lib/auth-client";
 import { Input } from "@/components/ui/input";
@@ -27,7 +26,6 @@ export function LoginForm() {
   const [password, setPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(false);
-  const [socialLoading, setSocialLoading] = React.useState(null);
 
   const [forgotOpen, setForgotOpen] = React.useState(false);
   const [resetEmail, setResetEmail] = React.useState("");
@@ -59,32 +57,6 @@ export function LoginForm() {
     } catch (err) {
       showToast("Error", err?.message || "An unexpected error occurred during sign in.", "error");
       setIsLoading(false);
-    }
-  };
-
-  const handleSocialAuth = async (provider) => {
-    const providerKey = provider.toLowerCase();
-    setSocialLoading(provider);
-    try {
-      const res = await authClient.signIn.social({
-        provider: providerKey,
-        callbackURL: nextPath,
-      });
-      if (res?.error) {
-        showToast(
-          `${provider} Login Unavailable`,
-          res.error.message || `To enable ${provider} login, configure ${provider.toUpperCase()}_CLIENT_ID and ${provider.toUpperCase()}_CLIENT_SECRET on the server.`,
-          "error"
-        );
-        setSocialLoading(null);
-      }
-    } catch (err) {
-      showToast(
-        `${provider} Login Unavailable`,
-        err?.message || `To enable ${provider} login, configure ${provider.toUpperCase()}_CLIENT_ID and ${provider.toUpperCase()}_CLIENT_SECRET on the server.`,
-        "error"
-      );
-      setSocialLoading(null);
     }
   };
 
@@ -205,41 +177,6 @@ export function LoginForm() {
           )}
         </Button>
       </form>
-
-      <div className="relative my-6 text-center">
-        <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-border" />
-        </div>
-        <div className="relative flex justify-center">
-          <span className="bg-background px-3 text-[12px] font-mono uppercase tracking-wider text-muted">
-            OR
-          </span>
-        </div>
-      </div>
-
-      <div className="space-y-3">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => handleSocialAuth("Google")}
-          disabled={socialLoading !== null}
-          className="w-full gap-3 border border-border bg-surface-elevated shadow-2xs"
-        >
-          {socialLoading === "Google" ? <Loader2 className="size-4.5 animate-spin text-[#4285F4]" /> : <GoogleIcon className="size-4.5" />}
-          <span>Continue with Google</span>
-        </Button>
-
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => handleSocialAuth("LinkedIn")}
-          disabled={socialLoading !== null}
-          className="w-full gap-3 border border-border bg-surface-elevated shadow-2xs"
-        >
-          {socialLoading === "LinkedIn" ? <Loader2 className="size-4.5 animate-spin text-[#0A66C2]" /> : <LinkedInIcon className="size-4.5" />}
-          <span>Continue with LinkedIn</span>
-        </Button>
-      </div>
 
       <div className="mt-8 text-center">
         <p className="font-sans text-[13.5px] text-muted">
