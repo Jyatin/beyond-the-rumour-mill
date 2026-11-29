@@ -17,7 +17,27 @@ const INTENTS = [
   { value: "custom", label: "Custom Specific Question" },
 ];
 
-export function QuestionSlotDialog({ companyId, companyName, roles = [], trigger, isOpen: controlledIsOpen, onOpenChange }) {
+const SEEDED_COMPANIES = [
+  { id: "philips", name: "Philips" },
+  { id: "amazon", name: "Amazon" },
+  { id: "google", name: "Google" },
+  { id: "microsoft", name: "Microsoft" },
+  { id: "adobe", name: "Adobe" },
+  { id: "atlassian", name: "Atlassian" },
+  { id: "goldmansachs", name: "Goldman Sachs" },
+  { id: "uber", name: "Uber" },
+  { id: "wissen", name: "Wissen Technology" },
+];
+
+export function QuestionSlotDialog({ 
+  companyId, 
+  companyName, 
+  companyList = [], 
+  roles = [], 
+  trigger, 
+  isOpen: controlledIsOpen, 
+  onOpenChange 
+}) {
   const [internalIsOpen, setInternalIsOpen] = React.useState(false);
   const isControlled = controlledIsOpen !== undefined;
   const isOpen = isControlled ? controlledIsOpen : internalIsOpen;
@@ -25,6 +45,46 @@ export function QuestionSlotDialog({ companyId, companyName, roles = [], trigger
     if (onOpenChange) onOpenChange(val);
     if (!isControlled) setInternalIsOpen(val);
   };
+
+  // Build clean, deduplicated available companies list
+  const availableCompanies = React.useMemo(() => {
+    const map = new Map();
+    // Prioritize passed companyId / companyName
+    if (companyId && companyName) {
+      map.set(companyId, { id: companyId, name: companyName });
+    }
+    // Add companyList items
+    if (Array.isArray(companyList)) {
+      for (const c of companyList) {
+        if (c?.id && c?.name && !map.has(c.id)) {
+          map.set(c.id, { id: c.id, name: c.name });
+        }
+      }
+    }
+    // Add seeded companies (e.g. Philips)
+    for (const sc of SEEDED_COMPANIES) {
+      if (!map.has(sc.id)) {
+        map.set(sc.id, sc);
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }, [companyList, companyId, companyName]);
+
+  const [selectedCompanyId, setSelectedCompanyId] = React.useState(
+    companyId || availableCompanies[0]?.id || "philips"
+  );
+
+  React.useEffect(() => {
+    if (companyId) {
+      setSelectedCompanyId(companyId);
+    }
+  }, [companyId]);
+
+  const currentCompanyName = React.useMemo(() => {
+    const found = availableCompanies.find((c) => c.id === selectedCompanyId);
+    return found?.name || companyName || "Company";
+  }, [availableCompanies, selectedCompanyId, companyName]);
+
   const [intent, setIntent] = React.useState("selection_process");
   const [roleFamilyId, setRoleFamilyId] = React.useState(roles[0]?.id || "");
   const [hiringCycle, setHiringCycle] = React.useState("2026/27");
@@ -40,9 +100,16 @@ export function QuestionSlotDialog({ companyId, companyName, roles = [], trigger
     setError("");
     setSuccess("");
 
+    const targetCompanyId = selectedCompanyId || companyId;
+    if (!targetCompanyId) {
+      setError("Please select a target company.");
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const res = await createOrAttachQuestionAskAction({
-        companyId,
+        companyId: targetCompanyId,
         roleFamilyId: roleFamilyId || null,
         intent,
         hiringCycle,
@@ -52,8 +119,8 @@ export function QuestionSlotDialog({ companyId, companyName, roles = [], trigger
 
       setSuccess(
         res.isNewSlot
-          ? "Shared question slot created! Other candidates can now attach asks."
-          : "Your ask was attached to the existing shared question slot!"
+          ? `Shared question slot created for ${currentCompanyName}! Other candidates can now attach asks.`
+          : `Your ask was attached to the existing shared question slot for ${currentCompanyName}!`
       );
 
       setTimeout(() => {
@@ -92,7 +159,7 @@ export function QuestionSlotDialog({ companyId, companyName, roles = [], trigger
                   </span>
                 </div>
                 <h3 className="type-display text-[22px] font-bold text-[var(--ink)] mt-1">
-                  Ask about {companyName}
+                  Ask about {currentCompanyName}
                 </h3>
                 <p className="type-body text-[13px] text-[var(--ink-muted)]">
                   Standard questions are unified so alumni can answer once for all candidates.
@@ -131,6 +198,27 @@ export function QuestionSlotDialog({ companyId, companyName, roles = [], trigger
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4 text-left">
+              {/* Target Company Selector */}
+              <div>
+                <label className="block text-[13px] font-semibold text-[var(--ink)] mb-1">
+                  Target Company <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={selectedCompanyId}
+                  onChange={(e) => setSelectedCompanyId(e.target.value)}
+                  className="w-full rounded-xl border border-[var(--border)] bg-[#FAFAFA] dark:bg-[var(--surface-elevated)] px-3.5 py-2.5 text-[14px] font-medium text-[var(--ink)] focus:outline-none focus:border-[var(--brand)]"
+                >
+                  {availableCompanies.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-[11px] text-[var(--ink-muted)] mt-1">
+                  Select the employer your interview question relates to (e.g. Philips, Google, Amazon).
+                </p>
+              </div>
+
               {/* Intent */}
               <div>
                 <label className="block text-[13px] font-semibold text-[var(--ink)] mb-1">

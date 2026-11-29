@@ -22,8 +22,9 @@ export function QuestionsIndexClient({
 }) {
   const [searchQuery, setSearchQuery] = React.useState("");
   const [selectedCategory, setSelectedCategory] = React.useState("All");
+  const [selectedCompany, setSelectedCompany] = React.useState("All");
 
-  const defaultCompany = companyList[0] || { id: "general", name: "General Placement" };
+  const defaultCompany = companyList.find(c => c.id === "philips") || companyList[0] || { id: "philips", name: "Philips" };
 
   const filteredQuestions = React.useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -40,9 +41,14 @@ export function QuestionsIndexClient({
         selectedCategory === "All" ||
         (activeCategoryDef?.intents && activeCategoryDef.intents.includes(item.intent));
 
-      return matchesSearch && matchesCategory;
+      const matchesCompany =
+        selectedCompany === "All" ||
+        item.companyId === selectedCompany ||
+        item.companyName?.toLowerCase() === selectedCompany.toLowerCase();
+
+      return matchesSearch && matchesCategory && matchesCompany;
     });
-  }, [questions, searchQuery, selectedCategory]);
+  }, [questions, searchQuery, selectedCategory, selectedCompany]);
 
   const getIntentBadge = (intent) => {
     switch (intent) {
@@ -86,10 +92,25 @@ export function QuestionsIndexClient({
             )}
           </div>
 
-          <div className="shrink-0">
+          {/* Company Filter Dropdown */}
+          <div className="shrink-0 flex items-center gap-2">
+            <select
+              value={selectedCompany}
+              onChange={(e) => setSelectedCompany(e.target.value)}
+              className="h-10 px-3 rounded-md border border-[#E5E2DC] bg-[#FAF7F3] text-xs sm:text-sm font-medium text-[#1A191D] focus:outline-none focus:border-[#155A38] focus:bg-white cursor-pointer"
+            >
+              <option value="All">All Companies</option>
+              {companyList.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+
             <QuestionSlotDialog
-              companyId={defaultCompany.id}
-              companyName={defaultCompany.name}
+              companyList={companyList}
+              companyId={selectedCompany !== "All" ? selectedCompany : undefined}
+              companyName={selectedCompany !== "All" ? companyList.find(c => c.id === selectedCompany)?.name : undefined}
             />
           </div>
         </div>
@@ -143,8 +164,9 @@ export function QuestionsIndexClient({
               No existing placement questions match this category. You can initiate a new question slot for alumni to answer.
             </p>
             <QuestionSlotDialog
-              companyId={defaultCompany.id}
-              companyName={defaultCompany.name}
+              companyList={companyList}
+              companyId={selectedCompany !== "All" ? selectedCompany : undefined}
+              companyName={selectedCompany !== "All" ? companyList.find(c => c.id === selectedCompany)?.name : undefined}
             />
           </div>
         ) : (
