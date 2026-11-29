@@ -30,7 +30,6 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CompanyLogo } from "@/components/ui/company-logo";
 import { saveFullExperienceAction } from "@/server/actions/experiences";
-import { uploadCvAction, toggleCvSharingAction, deleteCvAction } from "@/server/actions/cv";
 
 // ==========================================
 // CONSTANTS & TOPIC DICTIONARIES
@@ -45,7 +44,7 @@ const STEPS = [
   { id: 6, name: "Technical Rounds", short: "Rounds", icon: Sparkles },
   { id: 7, name: "Experience Narrative", short: "Story", icon: FileText },
   { id: 8, name: "Preparation & Advice", short: "Advice", icon: BookOpen },
-  { id: 9, name: "CV & Privacy", short: "Privacy", icon: ShieldCheck },
+  { id: 9, name: "Privacy & Attribution", short: "Privacy", icon: ShieldCheck },
   { id: 10, name: "Review & Submit", short: "Review", icon: CheckCircle2 },
 ];
 
@@ -197,7 +196,7 @@ const ensureKeys = (data) => {
   return data;
 };
 
-export function ExperienceForm({ initialData, mode = "create", companies = [], initialCv = null }) {
+export function ExperienceForm({ initialData, mode = "create", companies = [] }) {
   const router = useRouter();
   const [currentStep, setCurrentStep] = React.useState(1);
   const [submittingAction, setSubmittingAction] = React.useState(null); // 'draft' | 'published' | null
@@ -347,9 +346,8 @@ export function ExperienceForm({ initialData, mode = "create", companies = [], i
       },
       advice: "Communicate clearly throughout the coding rounds. State your assumptions before writing code and analyze time & space complexities upfront.",
 
-      // Step 9: CV & Privacy
+      // Step 9: Privacy
       isAnonymous: initialData?.isAnonymous ?? false,
-      isCvShared: initialCv?.isShared ?? false,
     };
 
     if (typeof window !== "undefined" && mode === "create" && !initialData) {
@@ -368,13 +366,6 @@ export function ExperienceForm({ initialData, mode = "create", companies = [], i
 
     return ensureKeys(defaultData);
   });
-
-  // CV State
-  const [cv, setCv] = React.useState(initialCv);
-  const [cvUploading, setCvUploading] = React.useState(false);
-  const [confirmDeleteCv, setConfirmDeleteCv] = React.useState(false);
-  const [cvError, setCvError] = React.useState("");
-  const cvFileInputRef = React.useRef(null);
 
   // Custom topic inputs
   const [customOaTopic, setCustomOaTopic] = React.useState("");
@@ -414,74 +405,6 @@ export function ExperienceForm({ initialData, mode = "create", companies = [], i
         companyId: value.toLowerCase().replace(/[^a-z0-9]/g, ""),
         companyName: value,
       }));
-    }
-  };
-
-  // CV Handlers
-  const handleCvUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setCvError("");
-    if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") {
-      setCvError("Please select a valid PDF file (.pdf)");
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setCvError("File size exceeds 5MB limit.");
-      return;
-    }
-
-    const cvData = new FormData();
-    cvData.append("file", file);
-
-    try {
-      setCvUploading(true);
-      const res = await uploadCvAction(cvData);
-      if (res.success) {
-        setCv(res.cv);
-        setFormData(prev => ({ ...prev, isCvShared: res.cv.isShared }));
-      }
-    } catch (err) {
-      setCvError(err.message || "Failed to upload CV.");
-    } finally {
-      setCvUploading(false);
-      if (cvFileInputRef.current) cvFileInputRef.current.value = "";
-    }
-  };
-
-  const handleToggleCvSharing = async (targetShared) => {
-    if (!cv) {
-      setFormData(prev => ({ ...prev, isCvShared: targetShared }));
-      return;
-    }
-    try {
-      setCvUploading(true);
-      const res = await toggleCvSharingAction(targetShared);
-      if (res.success) {
-        setCv(prev => prev ? { ...prev, isShared: targetShared } : null);
-        setFormData(prev => ({ ...prev, isCvShared: targetShared }));
-      }
-    } catch (err) {
-      setCvError(err.message || "Failed to toggle CV sharing.");
-    } finally {
-      setCvUploading(false);
-    }
-  };
-
-  const handleDeleteCv = async () => {
-    try {
-      setCvUploading(true);
-      const res = await deleteCvAction();
-      if (res.success) {
-        setCv(null);
-        setConfirmDeleteCv(false);
-        setFormData(prev => ({ ...prev, isCvShared: false }));
-      }
-    } catch (err) {
-      setCvError(err.message || "Failed to delete CV.");
-    } finally {
-      setCvUploading(false);
     }
   };
 
@@ -2322,171 +2245,15 @@ export function ExperienceForm({ initialData, mode = "create", companies = [], i
       )}
 
       {/* ============================================================ */}
-      {/* STEP 9: CV & PRIVACY */}
+      {/* STEP 9: PRIVACY & ATTRIBUTION */}
       {/* ============================================================ */}
       {currentStep === 9 && (
         <div className="border border-[#ECEAE5] rounded-3xl p-6 sm:p-10 space-y-7 shadow-xs animate-in fade-in duration-200 bg-white dark:bg-[var(--surface)]">
           <div className="border-b pb-4">
-            <h3 className="font-editorial text-2xl tracking-tight">Step 9 — CV Upload & Privacy Settings</h3>
+            <h3 className="font-editorial text-2xl tracking-tight">Step 9 — Privacy & Attribution Settings</h3>
             <p className="text-xs text-muted-foreground mt-1">
-              Configure your resume sharing preference and author anonymity.
+              Configure author anonymity and public profile attribution.
             </p>
-          </div>
-
-          {/* CV Upload Section */}
-          <div className="p-5 rounded-2xl border bg-muted/20 space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h4 className="font-bold text-sm text-foreground flex items-center gap-2">
-                  <FileText className="size-4 text-primary" />
-                  Resume & CV (Optional)
-                </h4>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Upload your CV (PDF, max 5MB) to help candidates understand the background and profile expected for this role.
-                </p>
-              </div>
-            </div>
-
-            {cvError && (
-              <div className="p-3 text-xs text-red-800 dark:text-red-300 bg-red-50 dark:bg-red-950/30 border border-red-200 rounded-lg">
-                {cvError}
-              </div>
-            )}
-
-            {cv ? (
-              <div className="p-4 rounded-xl border bg-background flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="size-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                    <FileText className="size-5" />
-                  </div>
-                  <div>
-                    <div className="font-semibold text-xs text-foreground truncate max-w-xs">{cv.fileName}</div>
-                    <div className="text-[11px] text-muted-foreground">
-                      {(cv.fileSize / 1024).toFixed(1)} KB • {cv.isShared ? "🌐 Shared with Students" : "🔒 Private"}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="text-xs h-8"
-                    onClick={() => cvFileInputRef.current?.click()}
-                    disabled={cvUploading}
-                  >
-                    Replace CV
-                  </Button>
-                  {confirmDeleteCv ? (
-                    <div className="inline-flex items-center gap-1.5">
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="sm"
-                        className="text-xs h-8"
-                        onClick={handleDeleteCv}
-                        disabled={cvUploading}
-                      >
-                        Confirm Remove
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="text-xs h-8"
-                        onClick={() => setConfirmDeleteCv(false)}
-                        disabled={cvUploading}
-                      >
-                        Cancel
-                      </Button>
-                    </div>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="text-xs h-8 text-red-500 hover:text-red-700"
-                      onClick={() => setConfirmDeleteCv(true)}
-                      disabled={cvUploading}
-                    >
-                      Remove
-                    </Button>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className="border-2 border-dashed border-border rounded-xl p-6 text-center space-y-3 bg-background hover:bg-muted/30 transition-all">
-                <UploadCloud className="size-8 text-muted-foreground mx-auto" />
-                <div className="space-y-1">
-                  <div className="text-xs font-semibold text-foreground">Upload your resume (PDF only, max 5MB)</div>
-                  <div className="text-[11px] text-muted-foreground">Files are stored securely in encrypted private object storage.</div>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="text-xs"
-                  onClick={() => cvFileInputRef.current?.click()}
-                  disabled={cvUploading}
-                >
-                  {cvUploading ? <Loader2 className="size-3.5 animate-spin mr-1.5" /> : null}
-                  Select PDF File
-                </Button>
-              </div>
-            )}
-
-            <input
-              type="file"
-              ref={cvFileInputRef}
-              onChange={handleCvUpload}
-              accept=".pdf,application/pdf"
-              className="hidden"
-            />
-
-            {/* CV Sharing Toggle */}
-            <div className="space-y-3 pt-3 border-t">
-              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                CV Visibility Preference (Default: Private)
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => handleToggleCvSharing(false)}
-                  className={`p-3.5 rounded-xl border text-left transition-all ${
-                    !formData.isCvShared
-                      ? "border-primary bg-primary/10 ring-2 ring-primary"
-                      : "border-border bg-background hover:bg-muted/40"
-                  }`}
-                >
-                  <div className="font-semibold text-xs flex items-center gap-1.5 text-foreground">
-                    <Lock className="size-3.5 text-amber-500" />
-                    Keep my CV private (Recommended)
-                  </div>
-                  <p className="text-[11px] text-muted-foreground mt-1">
-                    Your CV remains completely private and inaccessible to students.
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleToggleCvSharing(true)}
-                  className={`p-3.5 rounded-xl border text-left transition-all ${
-                    formData.isCvShared
-                      ? "border-primary bg-primary/10 ring-2 ring-primary"
-                      : "border-border bg-background hover:bg-muted/40"
-                  }`}
-                >
-                  <div className="font-semibold text-xs flex items-center gap-1.5 text-foreground">
-                    <Globe2 className="size-3.5 text-emerald-500" />
-                    Share my CV with students
-                  </div>
-                  <p className="text-[11px] text-muted-foreground mt-1">
-                    Authenticated students can view your CV to prepare for this role.
-                  </p>
-                </button>
-              </div>
-            </div>
           </div>
 
           {/* Author Anonymity Choice */}
@@ -2531,11 +2298,6 @@ export function ExperienceForm({ initialData, mode = "create", companies = [], i
                 </p>
               </button>
             </div>
-
-            {/* Independence Callout */}
-            <div className="text-[11px] text-muted-foreground bg-background p-3 rounded-lg border border-border/60">
-              📌 <strong>Privacy Independence Guarantee:</strong> Experience anonymity and CV sharing are completely independent. You may submit an anonymous experience while sharing your CV on your profile, or publish publicly while keeping your CV private.
-            </div>
           </div>
         </div>
       )}
@@ -2557,29 +2319,12 @@ export function ExperienceForm({ initialData, mode = "create", companies = [], i
             <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Privacy & Access Summary
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3">
               <div className="p-3 rounded-lg border bg-background">
                 <div className="text-[10px] uppercase font-bold text-muted-foreground">Experience Attribution</div>
                 <div className="text-xs font-semibold mt-0.5 flex items-center gap-1.5">
                   <span className={`size-2 rounded-full ${formData.isAnonymous ? "bg-indigo-500" : "bg-emerald-500"}`} />
                   {formData.isAnonymous ? "Shared Anonymously" : "Public Attribution"}
-                </div>
-              </div>
-
-              <div className="p-3 rounded-lg border bg-background">
-                <div className="text-[10px] uppercase font-bold text-muted-foreground">CV Visibility</div>
-                <div className="text-xs font-semibold mt-0.5 flex items-center gap-1.5">
-                  {formData.isCvShared ? (
-                    <>
-                      <Globe2 className="size-3.5 text-emerald-500" />
-                      Shared with students
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="size-3.5 text-amber-500" />
-                      Private
-                    </>
-                  )}
                 </div>
               </div>
             </div>

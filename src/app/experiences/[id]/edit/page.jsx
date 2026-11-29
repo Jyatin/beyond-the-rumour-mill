@@ -3,7 +3,6 @@ import { getCurrentUser } from "@/server/auth-helpers";
 import { getExperienceById } from "@/server/queries/experiences";
 import { getExperienceWithRounds } from "@/server/queries/rounds";
 import { getCompanies } from "@/server/queries/companies";
-import { getMyCv } from "@/server/queries/cv";
 import { ExperienceForm } from "@/components/experiences/experience-form";
 import Link from "next/link";
 
@@ -28,10 +27,9 @@ export default async function EditExperiencePage({ params }) {
     return notFound();
   }
 
-  const [rounds, companies, initialCv] = await Promise.all([
+  const [rounds, companies] = await Promise.all([
     getExperienceWithRounds(id).catch(() => []),
     getCompanies().catch(() => []),
-    getMyCv().catch(() => null),
   ]);
   const experienceData = { ...experience, rounds };
 
@@ -56,7 +54,6 @@ export default async function EditExperiencePage({ params }) {
         initialData={experienceData}
         mode="edit"
         companies={companies}
-        initialCv={initialCv}
       />
     </div>
   );

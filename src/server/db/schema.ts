@@ -180,6 +180,7 @@ export const alumniCvs = pgTable("alumni_cvs", {
   fileName: text("file_name").notNull(),
   fileSize: integer("file_size").notNull(),
   mimeType: text("mime_type").notNull().default("application/pdf"),
+  fileData: text("file_data"), // Base64 data for serverless persistence
   isShared: boolean("is_shared").notNull().default(false), // Private by default
   uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),

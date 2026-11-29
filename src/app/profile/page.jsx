@@ -7,8 +7,6 @@ import { VerificationClient } from "@/components/profile/verification-client";
 import { ProfileSettingsClient } from "@/components/profile/profile-settings-client";
 import { GiveToGetBanner } from "@/components/profile/give-to-get-banner";
 import { PreparationChecklist } from "@/components/profile/preparation-checklist";
-import { CvManagementClient } from "@/components/profile/cv-management-client";
-import { getMyCv } from "@/server/queries/cv";
 import { getProfileByUserId } from "@/server/queries/profiles";
 import { getEvidenceForEmployment } from "@/server/queries/verification";
 import { getMyContributionStatus } from "@/server/queries/contribution";
@@ -68,14 +66,12 @@ export default async function ProfilePage() {
     }
   }
 
-  let myCv = null;
   let myApplications = [];
 
   try {
     if (user.role === "student" || user.role === "admin") {
       myApplications = await getMyDriveApplications(user.id);
     }
-    myCv = await getMyCv();
   } catch (err) {
     console.error("Failed to load profile records:", err);
   }
@@ -163,11 +159,6 @@ export default async function ProfilePage() {
             Account &amp; Academic Profile
           </h2>
           <ProfileSettingsClient user={user} initialProfile={userProfile} />
-        </section>
-
-        {/* Resume & CV Management */}
-        <section className="space-y-4 p-6 rounded-2xl border border-[#ECEAE5] bg-[#FFFFFF] dark:bg-[var(--surface)] shadow-2xs">
-          <CvManagementClient initialCv={myCv} />
         </section>
 
         {(user.role === "alumni" || user.role === "admin") && alumniProfile && (

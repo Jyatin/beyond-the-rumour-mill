@@ -29,8 +29,17 @@ export async function GET(
     return NextResponse.json({ error: "CV not found" }, { status: 404 });
   }
 
-  const fileData = await readPrivateFile(access.cv.storageKey);
-  if (!fileData) {
+  let fileBuffer: Buffer | null = null;
+  if (access.cv.fileData) {
+    fileBuffer = Buffer.from(access.cv.fileData, "base64");
+  } else {
+    const fileData = await readPrivateFile(access.cv.storageKey);
+    if (fileData) {
+      fileBuffer = fileData.buffer;
+    }
+  }
+
+  if (!fileBuffer) {
     return NextResponse.json(
       { error: "Document file not found on storage" },
       { status: 404 }
@@ -39,12 +48,12 @@ export async function GET(
 
   const safeFileName = (access.cv.fileName || "cv.pdf").replace(/[^a-zA-Z0-9._-]/g, "_");
 
-  return new Response(fileData.buffer as unknown as BodyInit, {
+  return new Response(fileBuffer as unknown as BodyInit, {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": `inline; filename="${safeFileName}"`,
-      "Content-Length": fileData.buffer.length.toString(),
+      "Content-Length": fileBuffer.length.toString(),
       "Cache-Control": "private, no-cache, no-store, must-revalidate",
       "X-Content-Type-Options": "nosniff",
     },

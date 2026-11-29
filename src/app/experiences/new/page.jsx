@@ -1,6 +1,5 @@
 import { getCurrentUser } from "@/server/auth-helpers";
 import { getCompanies } from "@/server/queries/companies";
-import { getMyCv } from "@/server/queries/cv";
 import { ExperienceForm } from "@/components/experiences/experience-form";
 import { EditorialPageHeader } from "@/components/ui/editorial-page-header";
 import { redirect } from "next/navigation";
@@ -21,10 +20,7 @@ export default async function NewExperiencePage() {
     redirect("/login?next=/experiences/new");
   }
 
-  const [companies, initialCv] = await Promise.all([
-    getCompanies().catch(() => []),
-    getMyCv().catch(() => null),
-  ]);
+  const companies = await getCompanies().catch(() => []);
 
   return (
     <div className="min-h-screen bg-[var(--background)]">
@@ -67,7 +63,7 @@ export default async function NewExperiencePage() {
       />
 
       <div className="mx-auto max-w-[1000px] py-10 px-4 sm:px-6 md:px-8">
-        <ExperienceForm companies={companies} initialCv={initialCv} />
+        <ExperienceForm companies={companies} />
       </div>
     </div>
   );

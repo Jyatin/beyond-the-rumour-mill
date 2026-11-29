@@ -60,6 +60,8 @@ export async function uploadCvAction(formData: FormData) {
   const id = existing[0]?.id || `cv_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
   const isShared = existing[0]?.isShared ?? false; // Retain existing setting or default FALSE (private by default)
 
+  const fileData = buffer.toString("base64");
+
   if (existing[0]) {
     await db
       .update(alumniCvs)
@@ -68,6 +70,7 @@ export async function uploadCvAction(formData: FormData) {
         fileName: sanitizedFileName,
         fileSize: buffer.length,
         mimeType: "application/pdf",
+        fileData,
         updatedAt: new Date(),
       })
       .where(eq(alumniCvs.id, existing[0].id));
@@ -79,6 +82,7 @@ export async function uploadCvAction(formData: FormData) {
       fileName: sanitizedFileName,
       fileSize: buffer.length,
       mimeType: "application/pdf",
+      fileData,
       isShared: false, // Explicitly private by default
     });
   }

@@ -45,11 +45,7 @@ export async function getAlumniCvAccess(targetUserId: string) {
     return { allowed: true, reason: "authorized", cv };
   }
 
-  // Students and campus viewers can access if explicitly shared
-  if (cv.isShared) {
-    return { allowed: true, reason: "shared", cv };
-  }
-
+  // CV sharing option has been disabled per user requirements
   if (!viewer) {
     return { allowed: false, reason: "unauthenticated", cv: null };
   }

@@ -30,18 +30,11 @@ export default async function ExperienceDetailPage({ params }) {
 
   const isOwner = user?.id === experience.authorId;
 
-  // Check verification & CV for non-anonymous experiences only
+  // Check verification for non-anonymous experiences only
   let isAuthorVerified = false;
-  let authorCvShared = false;
-  let candidateCv = null;
   if (!experience.isAnonymous && experience.authorId) {
     const { isAuthorVerifiedAtCompany } = await import('@/server/queries/verification');
     isAuthorVerified = await isAuthorVerifiedAtCompany(experience.authorId, experience.companyId);
-
-    const { getAlumniCvAccess } = await import('@/server/queries/cv');
-    const cvAccess = await getAlumniCvAccess(experience.authorId);
-    authorCvShared = cvAccess.allowed;
-    candidateCv = cvAccess.cv;
   }
 
   return (
@@ -151,15 +144,6 @@ export default async function ExperienceDetailPage({ params }) {
                   <span>Verified Employment</span>
                 </span>
               )}
-              {!experience.isAnonymous && authorCvShared && experience.authorId && (
-                <a
-                  href="#candidate-cv"
-                  className="inline-flex items-center gap-1.5 rounded-md bg-teal-50 text-[#1B635C] border border-teal-200/80 px-2.5 py-1 text-xs font-semibold hover:bg-teal-100 transition-colors"
-                >
-                  <FileText className="size-3.5" />
-                  <span>Verified Candidate CV ↓</span>
-                </a>
-              )}
             </div>
           </div>
 
@@ -174,81 +158,6 @@ export default async function ExperienceDetailPage({ params }) {
                 <p className="text-xs sm:text-sm leading-relaxed text-gray-700 whitespace-pre-wrap font-sans">
                   {experience.summary}
                 </p>
-              </section>
-            )}
-
-            {/* Verified Candidate Placement CV */}
-            {!experience.isAnonymous && authorCvShared && experience.authorId && (
-              <section id="candidate-cv" className="space-y-3 pt-2">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200/80 pb-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="size-9 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-center text-[#1B635C] shadow-xs">
-                      <FileText className="size-4.5" />
-                    </div>
-                    <div>
-                      <h3 className="font-serif text-lg sm:text-xl font-bold text-gray-900 flex items-center gap-2">
-                        <span>Verified Candidate Placement CV</span>
-                        <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                          ● Shared with Vertos
-                        </span>
-                      </h3>
-                      <p className="text-xs text-gray-500 font-mono">
-                        {candidateCv?.fileName || "Placement_CV.pdf"}
-                        {candidateCv?.fileSize ? ` • ${(candidateCv.fileSize / 1024).toFixed(0)} KB` : ""}
-                        {" • Official LPU Placement Resume"}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <a
-                      href={`/api/cv/${experience.authorId}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-white text-gray-700 border border-gray-300 px-3 py-1.5 text-xs font-semibold hover:bg-gray-50 transition-colors shadow-xs"
-                    >
-                      <span>Open Fullscreen</span>
-                      <span className="font-mono text-gray-400">↗</span>
-                    </a>
-                    <a
-                      href={`/api/cv/${experience.authorId}`}
-                      download={candidateCv?.fileName || "Placement_CV.pdf"}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#1B635C] text-white px-3 py-1.5 text-xs font-semibold hover:bg-[#154d48] transition-colors shadow-xs"
-                    >
-                      <span>Download CV</span>
-                      <span className="font-mono">↓</span>
-                    </a>
-                  </div>
-                </div>
-
-                {/* PDF Document Viewer Container */}
-                <div className="rounded-xl border border-gray-200 bg-gray-50 overflow-hidden shadow-xs">
-                  <div className="bg-gray-100/80 px-4 py-2 border-b border-gray-200 flex items-center justify-between text-[11px] text-gray-500 font-mono">
-                    <span className="flex items-center gap-1.5">
-                      <span className="size-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                      <span>Verified Student Document Preview</span>
-                    </span>
-                    <span>PDF • Application Record</span>
-                  </div>
-                  <div className="w-full bg-white relative">
-                    <iframe
-                      src={`/api/cv/${experience.authorId}#toolbar=0&view=FitH`}
-                      className="w-full h-[640px] border-0"
-                      title={`${experience.studentName || "Candidate"} Placement CV`}
-                    />
-                  </div>
-                  <div className="p-3 bg-white border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-                    <span>Having trouble viewing the embedded document?</span>
-                    <a
-                      href={`/api/cv/${experience.authorId}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-semibold text-[#1B635C] hover:underline inline-flex items-center gap-1"
-                    >
-                      Open in new tab ↗
-                    </a>
-                  </div>
-                </div>
               </section>
             )}
 
