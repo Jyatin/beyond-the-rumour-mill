@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getCompanyIntelligence } from "@/server/queries/companies";
-import { getCompanyPlacementInformation, getStudentApplicationForDrive } from "@/server/queries/placement";
+import { getCompanyPlacementInformation } from "@/server/queries/placement";
 import { getCurrentUser } from "@/server/auth-helpers";
 import { getPreparationItems, getUserHasCompletedMock } from "@/server/queries/preparation";
 import { PreparationChecklist } from "@/components/profile/preparation-checklist";
@@ -10,7 +10,6 @@ import { InterviewIntelligence } from "@/components/companies/interview-intellig
 import { listQuestionsForCompany } from "@/server/queries/questions";
 import { QuestionSlotDialog } from "@/components/questions/question-slot-dialog";
 import { GeneratePrepPlanButton } from "@/components/companies/generate-prep-plan-button";
-import { DriveApplyButton } from "@/components/companies/drive-apply-button";
 import { calculateReadinessScore, extractDrivePreparationProfile } from "@/server/readiness/calculator";
 import { ReadinessScoreCard } from "@/components/companies/readiness-score-card";
 import { CompanyDossierHero } from "@/components/companies/company-dossier-hero";
@@ -34,7 +33,6 @@ export default async function CompanyPage({ params }) {
 
   let companyPrepItems = [];
   let hasCompletedMock = false;
-  const userApplicationsMap = {};
   if (user) {
     try {
       const [prepItemsRes, mockDone] = await Promise.all([
@@ -43,12 +41,6 @@ export default async function CompanyPage({ params }) {
       ]);
       companyPrepItems = prepItemsRes;
       hasCompletedMock = mockDone;
-      await Promise.all(
-        placementDrives.map(async (d) => {
-          const app = await getStudentApplicationForDrive(d.id, user.id);
-          if (app) userApplicationsMap[d.id] = app;
-        })
-      );
     } catch {
       // Ignored
     }
@@ -168,14 +160,6 @@ export default async function CompanyPage({ params }) {
                             {drive.deadline ? ` · Registration Deadline: ${drive.deadline}` : ""}
                           </p>
                         </div>
-
-                        <DriveApplyButton
-                          driveId={drive.id}
-                          driveStatus={drive.status}
-                          companyName={data.company.name}
-                          existingApplication={userApplicationsMap[drive.id]}
-                          user={user}
-                        />
                       </div>
 
                       {drive.eligibleStudentInformation && (
