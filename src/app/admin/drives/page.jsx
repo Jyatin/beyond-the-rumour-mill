@@ -47,6 +47,11 @@ export default async function AdminDrivesPage() {
         ]}
         action={
           <div className="flex items-center gap-3">
+            <Link href="/admin">
+              <Button variant="outline" size="sm" className="rounded-full text-xs">
+                Placed Student Approvals
+              </Button>
+            </Link>
             <Link href="/admin/moderation">
               <Button variant="outline" size="sm" className="rounded-full text-xs">
                 Moderation Queue

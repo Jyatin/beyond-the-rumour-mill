@@ -84,10 +84,16 @@ export function SiteNav({
               {(user.role === "admin" || user.role === "tpo") && (
                 <div className="hidden sm:inline-flex items-center gap-2">
                   <Link
-                    href="/admin/drives"
+                    href="/admin"
                     className="inline-flex items-center text-[12.5px] font-mono px-2.5 py-1 rounded-md bg-[#1B635C]/10 text-[#1B635C] font-medium hover:bg-[#1B635C]/20 transition-colors"
                   >
-                    TPO Portal
+                    {user.role === "admin" ? "Admin Portal" : "TPO Portal"}
+                  </Link>
+                  <Link
+                    href="/admin/drives"
+                    className="hidden lg:inline-flex items-center text-[12.5px] font-mono px-2.5 py-1 rounded-md border border-[#1B635C]/25 text-[#1B635C] font-medium hover:bg-[#1B635C]/10 transition-colors"
+                  >
+                    Drives
                   </Link>
                   {user.role === "admin" && (
                     <Link

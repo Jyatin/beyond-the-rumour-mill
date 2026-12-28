@@ -4,7 +4,7 @@ import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { db } from "../db";
 import { experiences, reports, evidence, alumniProfiles, user as userTable } from "../db/schema";
-import { requireRole, requireUser } from "../auth-helpers";
+import { requireRole, requireTpoOrAdmin, requireUser } from "../auth-helpers";
 import { revalidatePath } from "next/cache";
 import { createAuditRecord } from "./audit";
 import { createNotificationTx } from "../notifications";
@@ -314,5 +314,91 @@ export async function reviewEvidenceAction(data: z.infer<typeof reviewEvidenceSc
   if (companyId) revalidatePath(`/companies/${companyId}`);
 
   return { success: true };
+}
+
+const reviewPlacedStudentSchema = z.object({
+  userId: z.string().min(1, "User ID is required"),
+  decision: z.enum(["approve", "reject"]),
+  notes: z.string().max(500).optional(),
+});
+
+export async function reviewPlacedStudentAction(
+  input: z.infer<typeof reviewPlacedStudentSchema>
+) {
+  const reviewer = await requireTpoOrAdmin();
+  const parsed = reviewPlacedStudentSchema.parse(input);
+
+  const [targetUser] = await db
+    .select()
+    .from(userTable)
+    .where(eq(userTable.id, parsed.userId))
+    .limit(1);
+
+  if (!targetUser) {
+    throw new Error("Registered placed student not found");
+  }
+
+  const nextStatus = parsed.decision === "approve" ? "official" : "unverified";
+
+  await db.transaction(async (tx) => {
+    const [existingAlumni] = await tx
+      .select()
+      .from(alumniProfiles)
+      .where(eq(alumniProfiles.userId, parsed.userId))
+      .limit(1);
+
+    if (existingAlumni) {
+      await tx
+        .update(alumniProfiles)
+        .set({ verifiedStatus: nextStatus })
+        .where(eq(alumniProfiles.id, existingAlumni.id));
+    } else {
+      await tx.insert(alumniProfiles).values({
+        id: `alum_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+        userId: targetUser.id,
+        name: targetUser.name || "Placed Alumni",
+        role: "Placed Alumni",
+        company: "Campus Placement",
+        college: "LPU",
+        year: new Date().getFullYear(),
+        verifiedStatus: nextStatus,
+      });
+    }
+
+    await createNotificationTx(tx, {
+      userId: targetUser.id,
+      type: "verification_completed",
+      title:
+        parsed.decision === "approve"
+          ? "Placed Student Status Approved"
+          : "Placed Student Verification Update",
+      body:
+        parsed.decision === "approve"
+          ? `Your placed alumni account has been verified and approved by ${reviewer.role === "tpo" ? "TPO" : "Admin"}.`
+          : `Your placed alumni verification was marked unverified.${parsed.notes ? ` Note: ${parsed.notes}` : ""}`,
+      href: "/profile",
+    });
+
+    await createAuditRecord({
+      action:
+        parsed.decision === "approve"
+          ? "placed_student_approved"
+          : "placed_student_rejected",
+      entityType: "user",
+      entityId: targetUser.id,
+      metadata: {
+        reviewerId: reviewer.id,
+        reviewerRole: reviewer.role,
+        notes: parsed.notes || null,
+      },
+    });
+  });
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/moderation");
+  revalidatePath("/alumni");
+  revalidatePath("/profile");
+
+  return { success: true, verifiedStatus: nextStatus };
 }
 
