@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { db } from "../db";
-import { experiences, reports, evidence, alumniProfiles, user as userTable } from "../db/schema";
+import { experiences, reports, evidence, alumniProfiles, companies, user as userTable } from "../db/schema";
 import { requireRole, requireTpoOrAdmin, requireUser } from "../auth-helpers";
 import { revalidatePath } from "next/cache";
 import { createAuditRecord } from "./audit";
@@ -338,7 +338,7 @@ export async function reviewPlacedStudentAction(
     throw new Error("Registered placed student not found");
   }
 
-  const nextStatus = parsed.decision === "approve" ? "official" : "unverified";
+  const nextStatus = parsed.decision === "approve" ? "official" : "review";
 
   await db.transaction(async (tx) => {
     const [existingAlumni] = await tx
@@ -353,15 +353,42 @@ export async function reviewPlacedStudentAction(
         .set({ verifiedStatus: nextStatus })
         .where(eq(alumniProfiles.id, existingAlumni.id));
     } else {
+      let [targetCompany] = await tx
+        .select({ id: companies.id, name: companies.name })
+        .from(companies)
+        .limit(1);
+
+      if (!targetCompany) {
+        const fallbackId = "campus-placement";
+        await tx.insert(companies).values({
+          id: fallbackId,
+          name: "Campus Placement",
+          industry: "Technology",
+          roles: ["Software Engineer"],
+          verificationStatus: "official",
+          lastVerifiedAt: new Date().toISOString(),
+          experienceCount: 0,
+          topTopics: [],
+        });
+        targetCompany = { id: fallbackId, name: "Campus Placement" };
+      }
+
       await tx.insert(alumniProfiles).values({
         id: `alum_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
         userId: targetUser.id,
         name: targetUser.name || "Placed Alumni",
         role: "Placed Alumni",
-        company: "Campus Placement",
+        company: targetCompany.name,
+        companyId: targetCompany.id,
         college: "LPU",
         year: new Date().getFullYear(),
+        interviewType: "Full-time",
+        avatarBg: "#1B635C",
+        quote: "Verified placed alumni on Beyond the Rumour Mill.",
+        tags: [],
+        roundsCount: 3,
         verifiedStatus: nextStatus,
+        responseRate: "100%",
       });
     }
 
