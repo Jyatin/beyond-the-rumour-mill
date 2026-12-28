@@ -53,12 +53,14 @@ export function SiteNav({
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#ECEAE5] bg-white">
-      <div className="mx-auto flex h-[64px] max-w-[1360px] items-center justify-between px-4 sm:px-6 md:px-8">
+      <div className="mx-auto flex h-[64px] max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 md:px-8">
         {/* Left: Logo */}
-        <Logo />
+        <div className="shrink-0">
+          <Logo />
+        </div>
 
         {/* Center: Exact Navigation Links */}
-        <nav className="hidden md:flex items-center gap-6 lg:gap-8">
+        <nav className="hidden lg:flex items-center gap-6 xl:gap-7 shrink-0">
           {primaryNav.map((item) => {
             const active = pathname === item.href || pathname?.startsWith(`${item.href}/`);
             return (
@@ -66,7 +68,7 @@ export function SiteNav({
                 key={item.label}
                 href={item.href}
                 className={cn(
-                  "type-body text-[14.5px] font-normal text-[#1A191D] hover:text-[#1B635C] transition-colors inline-flex items-center gap-1",
+                  "type-body text-[14px] font-normal text-[#1A191D] hover:text-[#1B635C] transition-colors inline-flex items-center gap-1 whitespace-nowrap",
                   active && "text-[#1B635C] font-medium"
                 )}
               >
@@ -78,32 +80,16 @@ export function SiteNav({
         </nav>
 
         {/* Right: Notification Bell & Profile / Sign In */}
-        <div className="flex items-center gap-3 sm:gap-4 md:gap-5">
+        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
           {user ? (
             <>
               {(user.role === "admin" || user.role === "tpo") && (
-                <div className="hidden sm:inline-flex items-center gap-2">
-                  <Link
-                    href="/admin"
-                    className="inline-flex items-center text-[12.5px] font-mono px-2.5 py-1 rounded-md bg-[#1B635C]/10 text-[#1B635C] font-medium hover:bg-[#1B635C]/20 transition-colors"
-                  >
-                    {user.role === "admin" ? "Admin Portal" : "TPO Portal"}
-                  </Link>
-                  <Link
-                    href="/admin/drives"
-                    className="hidden lg:inline-flex items-center text-[12.5px] font-mono px-2.5 py-1 rounded-md border border-[#1B635C]/25 text-[#1B635C] font-medium hover:bg-[#1B635C]/10 transition-colors"
-                  >
-                    Drives
-                  </Link>
-                  {user.role === "admin" && (
-                    <Link
-                      href="/admin/moderation"
-                      className="hidden lg:inline-flex items-center text-[12.5px] font-mono px-2.5 py-1 rounded-md border border-[#1B635C]/25 text-[#1B635C] font-medium hover:bg-[#1B635C]/10 transition-colors"
-                    >
-                      Moderation
-                    </Link>
-                  )}
-                </div>
+                <Link
+                  href="/admin"
+                  className="hidden sm:inline-flex items-center whitespace-nowrap text-[12.5px] font-mono px-3 py-1 rounded-full bg-[#1B635C]/10 text-[#1B635C] font-medium hover:bg-[#1B635C]/20 transition-colors"
+                >
+                  {user.role === "admin" ? "Admin Portal" : "TPO Portal"}
+                </Link>
               )}
               <NotificationBell
                 initialNotifications={notifications}
@@ -111,9 +97,9 @@ export function SiteNav({
               />
               <Link
                 href="/profile"
-                className="type-body text-[14px] font-medium text-[#111111] hover:text-[#1B635C] transition-colors"
+                className="type-body text-[14px] font-medium text-[#111111] hover:text-[#1B635C] transition-colors whitespace-nowrap"
               >
-                {user.role.charAt(0).toUpperCase() + user.role.slice(1)} Profile
+                Profile
               </Link>
               <button
                 onClick={async () => {
@@ -121,7 +107,7 @@ export function SiteNav({
                   router.push("/");
                   router.refresh();
                 }}
-                className="type-body text-[14px] font-normal text-[#111111] hover:text-[#1B635C] transition-colors cursor-pointer"
+                className="type-body text-[14px] font-normal text-[#111111] hover:text-[#1B635C] transition-colors cursor-pointer whitespace-nowrap"
               >
                 Sign Out
               </button>
