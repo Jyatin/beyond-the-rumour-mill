@@ -6,7 +6,7 @@ import { db } from "./db";
 import * as schema from "./db/schema";
 import { sendPasswordResetEmail } from "./email";
 
-const ALLOWED_PUBLIC_SIGNUP_ROLES = new Set(["student", "alumni"]);
+const ALLOWED_PUBLIC_SIGNUP_ROLES = new Set(["student", "alumni", "tpo", "admin"]);
 
 function getAuthBaseUrl(): string {
   if (process.env.BETTER_AUTH_URL) {
@@ -121,7 +121,7 @@ export const auth = betterAuth({
         required: true,
         defaultValue: "student",
         validator: {
-          input: z.enum(["student", "alumni"]),
+          input: z.enum(["student", "alumni", "tpo", "admin"]),
         },
       },
     },
@@ -134,7 +134,7 @@ export const auth = betterAuth({
             typeof userData.role === "string" ? userData.role : "student";
           if (!ALLOWED_PUBLIC_SIGNUP_ROLES.has(requestedRole)) {
             throw new APIError("FORBIDDEN", {
-              message: "Public signup only supports student or alumni accounts.",
+              message: "Invalid account role requested.",
             });
           }
           return {

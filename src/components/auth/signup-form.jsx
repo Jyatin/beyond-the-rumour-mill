@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, EyeOff, ArrowRight, Loader2, GraduationCap, Briefcase } from "lucide-react";
+import { Eye, EyeOff, ArrowRight, Loader2, GraduationCap, Briefcase, Building2, ShieldCheck } from "lucide-react";
 import { useAuthToast } from "./auth-toast";
 import { authClient } from "@/lib/auth-client";
 
@@ -63,25 +63,44 @@ export function SignUpForm() {
     setIsLoading(true);
     try {
       const name = email.split("@")[0];
-      const assignedRole = role === "alumni" ? "alumni" : "student";
+      const assignedRole =
+        role === "alumni"
+          ? "alumni"
+          : role === "tpo"
+            ? "tpo"
+            : role === "admin"
+              ? "admin"
+              : "student";
+      const targetRedirect =
+        nextPath === "/" && (assignedRole === "tpo" || assignedRole === "admin")
+          ? "/admin"
+          : nextPath;
       const { error } = await authClient.signUp.email({
         email,
         password,
         name,
         role: assignedRole,
-        callbackURL: nextPath,
+        callbackURL: targetRedirect,
       });
       if (error) {
         showToast("Registration Failed", error.message || "Failed to create account.", "error");
         setIsLoading(false);
         return;
       }
+      const roleLabel =
+        assignedRole === "alumni"
+          ? "Placed Alumni"
+          : assignedRole === "tpo"
+            ? "TPO Coordinator"
+            : assignedRole === "admin"
+              ? "Administrator"
+              : "Tomorrow's Candidate";
       showToast(
         "Account created successfully!",
-        `Welcome to Beyond the Rumour Mill as a ${role === "alumni" ? "Placed Alumni" : "Tomorrow's Candidate"}.`,
+        `Welcome to Beyond the Rumour Mill as a ${roleLabel}.`,
         "success"
       );
-      router.push(nextPath);
+      router.push(targetRedirect);
       router.refresh();
     } catch (err) {
       showToast("Error", err?.message || "An unexpected error occurred during signup.", "error");
@@ -127,6 +146,30 @@ export function SignUpForm() {
           >
             <Briefcase className="size-4 text-[#557D70]" />
             <span>Placed Alumni</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setRole("tpo")}
+            className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-[13px] font-medium transition-all cursor-pointer ${
+              role === "tpo"
+                ? "bg-white dark:bg-[#252033] text-[var(--foreground)] shadow-xs border border-[#111016]/10 font-semibold"
+                : "text-[var(--muted)] hover:text-[var(--foreground)]"
+            }`}
+          >
+            <Building2 className="size-4 text-[#1B635C]" />
+            <span>TPO Coordinator</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setRole("admin")}
+            className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-[13px] font-medium transition-all cursor-pointer ${
+              role === "admin"
+                ? "bg-white dark:bg-[#252033] text-[var(--foreground)] shadow-xs border border-[#111016]/10 font-semibold"
+                : "text-[var(--muted)] hover:text-[var(--foreground)]"
+            }`}
+          >
+            <ShieldCheck className="size-4 text-[#1B635C]" />
+            <span>Admin</span>
           </button>
         </div>
       </div>
